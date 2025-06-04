@@ -1,20 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flame/game.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:async';
 
 class MiJuego extends FlameGame {
-  String fondoActual = 'assets/images/paisaje.svg'; // 🔹 Fondo base
+  String fondoActual = 'assets/images/paisaje.svg';
+  String carreteraActual = 'assets/images/calle.svg';  
   double animationValue = 0;
-  final double velocidadMovimiento = 100;
-
-  @override
-  void update(double dt) {
-    super.update(dt);
-    animationValue += velocidadMovimiento * dt;
-    if (animationValue > size.y) {
-      animationValue = 0;
-    }
-  }
+  double velocidadMovimiento = 100;
+  double factorIncrementoVelocidad = 5; // 🔹 Aceleración más frecuente
 }
 
 class JuegoScreen extends StatefulWidget {
@@ -27,6 +21,8 @@ class JuegoScreen extends StatefulWidget {
 class _JuegoScreenState extends State<JuegoScreen> {
   bool mostrarMensaje = true;
   final MiJuego miJuego = MiJuego();
+  Timer? _timer;
+  Timer? _incrementoVelocidadTimer; // 🔹 Timer para incrementar velocidad más rápido
 
   @override
   void initState() {
@@ -36,6 +32,35 @@ class _JuegoScreenState extends State<JuegoScreen> {
         mostrarMensaje = false;
       });
     });
+
+    _startAnimation();
+    _startIncrementoVelocidad(); // 🔹 Inicio de aumento progresivo
+  }
+
+  void _startAnimation() {
+    _timer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+      setState(() {
+        miJuego.animationValue += miJuego.velocidadMovimiento * 0.016;
+        if (miJuego.animationValue > MediaQuery.of(context).size.height) {
+          miJuego.animationValue -= MediaQuery.of(context).size.height; 
+        }
+      });
+    });
+  }
+
+  void _startIncrementoVelocidad() {
+    _incrementoVelocidadTimer = Timer.periodic(const Duration(seconds: 1), (timer) { // 🔹 Incremento cada segundo
+      setState(() {
+        miJuego.velocidadMovimiento += miJuego.factorIncrementoVelocidad; // 🔹 Aumenta velocidad constantemente
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _incrementoVelocidadTimer?.cancel(); // 🔹 Detiene el incremento cuando se destruye el widget
+    super.dispose();
   }
 
   @override
@@ -53,37 +78,61 @@ class _JuegoScreenState extends State<JuegoScreen> {
             )
           : Stack(
               children: [
-                // 🔹 Fondo del paisaje
-                Positioned.fill(
-                  child: SvgPicture.asset(
-                    miJuego.fondoActual,
-                    fit: BoxFit.cover,
-                    placeholderBuilder: (BuildContext context) => const Center(
-                      child: Text(
-                        "No se pudo cargar el fondo",
-                        style: TextStyle(color: Colors.red, fontSize: 20),
-                      ),
+                // 🔹 Doble fondo para efecto infinito
+                Positioned(
+                  top: miJuego.animationValue - alturaPantalla,
+                  left: 0,
+                  width: anchoPantalla,
+                  height: alturaPantalla,
+                  child: Transform.scale(
+                    scale: 2.6, 
+                    child: SvgPicture.asset(
+                      miJuego.fondoActual,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.topCenter,
                     ),
                   ),
                 ),
-                // 🔹 Carretera centrada sobre el fondo, con tamaño duplicado
-                Align(
-                  alignment: Alignment.center,
-                  child: Positioned(
-                    top: alturaPantalla / 2 - (alturaPantalla * 0.3), // 🔹 Ajuste para centrar
-                    left: anchoPantalla / 2 - (anchoPantalla * 0.3), // 🔹 Ajuste para centrar
-                    width: anchoPantalla * 0.8, // 🔹 Duplicamos el tamaño (antes era 0.3)
-                    height: alturaPantalla * 0.8, // 🔹 Duplicamos el tamaño (antes era 0.3)
+                Positioned(
+                  top: miJuego.animationValue,
+                  left: 0,
+                  width: anchoPantalla,
+                  height: alturaPantalla,
+                  child: Transform.scale(
+                    scale: 2.6, 
                     child: SvgPicture.asset(
-                      'assets/images/calle.svg',
-                      fit: BoxFit.contain, // 🔹 Ajuste para evitar cortes
-                      alignment: Alignment.center, // 🔹 Centrado correcto
-                      placeholderBuilder: (BuildContext context) => const Center(
-                        child: Text(
-                          "No se pudo cargar la carretera",
-                          style: TextStyle(color: Colors.red, fontSize: 20),
-                        ),
-                      ),
+                      miJuego.fondoActual,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.topCenter,
+                    ),
+                  ),
+                ),
+                // 🔹 Doble carretera para efecto infinito
+                Positioned(
+                  top: miJuego.animationValue - alturaPantalla,
+                  left: 0,
+                  width: anchoPantalla,
+                  height: alturaPantalla,
+                  child: Transform.scale(
+                    scale: 1.2, 
+                    child: SvgPicture.asset(
+                      miJuego.carreteraActual,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.topCenter,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: miJuego.animationValue,
+                  left: 0,
+                  width: anchoPantalla,
+                  height: alturaPantalla,
+                  child: Transform.scale(
+                    scale: 1.2, 
+                    child: SvgPicture.asset(
+                      miJuego.carreteraActual,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.topCenter,
                     ),
                   ),
                 ),
