@@ -1,8 +1,10 @@
+import 'package:flame/game.dart';
+
 class JuegoModelo {
   int puntaje;
   int segundosJugados;
   int monedasRecogidas;
-  bool gameOver; 
+  bool gameOver;
   int carrilActual;
 
   // Ajustes de dificultad dinámica
@@ -31,5 +33,13 @@ class JuegoModelo {
   }
 }
 
+class MiJuego extends FlameGame {
+  String fondoActual = 'assets/images/paisaje.svg';
+  String carreteraActual = 'assets/images/calle.svg';
+  double animationValue = 0;
+  double velocidadMovimiento = 160;//velocida inicial
+  double factorIncrementoVelocidad = 5;
 
-
+  // 🔹 Instancia de JuegoModelo para manejar el estado del juego
+  final JuegoModelo modeloJuego = JuegoModelo();
+}
