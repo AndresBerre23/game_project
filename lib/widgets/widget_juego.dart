@@ -1,56 +1,42 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
-import '../widgets/escena_juego.dart';
-import '../widgets/personaje_widget.dart';
+import 'package:flame/game.dart';
+import 'package:game_project/game/game_controller.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-class GameWidget extends StatefulWidget {
-  const GameWidget({super.key});
-
-  @override
-  // ignore: library_private_types_in_public_api
-  _GameWidgetState createState() => _GameWidgetState();
-}
-
-class _GameWidgetState extends State<GameWidget> {
-  int segundos = 0;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (mounted) {
-        setState(() => segundos++);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
+class WidgetJuego extends StatelessWidget {
+  const WidgetJuego({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const EscenaJuego(),
+    final miJuego = MiJuego();
+    final double anchoPantalla = MediaQuery.of(context).size.width;
+    final double alturaPantalla = MediaQuery.of(context).size.height;
 
-        const Align(
-          alignment: Alignment(0, 0.5),
-          child: PersonajeWidget(),
-        ),
-
-        Positioned(
-          top: 16,
-          left: 16,
-          child: Text(
-            'Tiempo: $segundos s',
-            style: Theme.of(context).textTheme.bodyMedium,
+    return Container(
+      color: Colors.black, // 🔹 Fondo negro para evitar bordes blancos
+      child: Stack(
+        alignment: Alignment.center, // 🔹 Centra elementos correctamente
+        children: [
+          GameWidget(game: miJuego),
+          // 🔹 Fondo del paisaje cubriendo toda la pantalla
+          Positioned.fill(
+            child: SvgPicture.asset(
+              'assets/images/paisaje.svg',
+              fit: BoxFit.cover, // 🔹 Ajuste para cubrir toda la pantalla
+            ),
           ),
-        ),
-      ],
+          // 🔹 Carretera sobre el paisaje, centrada y con tamaño ajustado
+          Positioned(
+            top: alturaPantalla / 2 - (alturaPantalla * 0.15), // 🔹 Ajuste en eje vertical
+            left: anchoPantalla / 2 - (anchoPantalla * 0.15), // 🔹 Centrado horizontalmente
+            width: anchoPantalla * 0.3, // 🔹 Ocupa un tercio del ancho
+            child: SvgPicture.asset(
+              'assets/images/calle.svg',
+              fit: BoxFit.fitWidth, // 🔹 Ajuste sin modificar altura
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

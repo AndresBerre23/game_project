@@ -14,7 +14,7 @@ class AppRouter {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case splash:
-        return MaterialPageRoute(builder: (_) => SplashScreen(miJuego));
+        return MaterialPageRoute(builder: (_) => SplashScreen());
       case juego:
         return MaterialPageRoute(builder: (_) => const JuegoScreen());
       case gameOver:

@@ -23,11 +23,11 @@ class _EscenaJuegoState extends State<EscenaJuego> with SingleTickerProviderStat
       vsync: this,
     )..repeat(); // Movimiento infinito
 
-    double alturaPantalla = MediaQueryData.fromView(WidgetsBinding.instance.window).size.height;
+    double anchoPantalla = MediaQueryData.fromView(WidgetsBinding.instance.window).size.width;
 
     _animacion = Tween<double>(
-      begin: 0, // Inicio en la pantalla
-      end: -alturaPantalla, // Se mueve hacia abajo
+      begin: 0, // Comienza desde la posición normal
+      end: -anchoPantalla, // Se mueve hacia la izquierda continuamente
     ).animate(_controller);
   }
 
@@ -39,24 +39,23 @@ class _EscenaJuegoState extends State<EscenaJuego> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final double alturaPantalla = MediaQuery.of(context).size.height;
     final double anchoPantalla = MediaQuery.of(context).size.width;
+    final double alturaPantalla = MediaQuery.of(context).size.height;
 
     return Stack(
       children: [
-        // 🔹 Fondo en movimiento infinito (2 imágenes para efecto continuo)
+        // 🔹 Paisaje en movimiento horizontal ajustado al ancho de la pantalla
         AnimatedBuilder(
           animation: _animacion,
           builder: (context, child) {
             return Stack(
               children: [
                 Positioned(
-                  top: _animacion.value, // Primer fondo moviéndose hacia abajo
-                  left: 0,
-                  right: 0,
+                  top: 0,
+                  left: _animacion.value, // Movimiento horizontal
                   child: SizedBox(
                     height: alturaPantalla,
-                    width: anchoPantalla,
+                    width: anchoPantalla, // Ajuste automático al ancho de pantalla
                     child: SvgPicture.asset(
                       'assets/images/${widget.fondoActual}',
                       fit: BoxFit.cover,
@@ -64,9 +63,8 @@ class _EscenaJuegoState extends State<EscenaJuego> with SingleTickerProviderStat
                   ),
                 ),
                 Positioned(
-                  top: _animacion.value + alturaPantalla, // Segundo fondo para continuidad
-                  left: 0,
-                  right: 0,
+                  top: 0,
+                  left: _animacion.value + anchoPantalla, // Segunda imagen para efecto continuo
                   child: SizedBox(
                     height: alturaPantalla,
                     width: anchoPantalla,
@@ -80,41 +78,19 @@ class _EscenaJuegoState extends State<EscenaJuego> with SingleTickerProviderStat
             );
           },
         ),
-        // 🔹 Carretera sobre el paisaje, moviéndose sincronizadamente
-        AnimatedBuilder(
-          animation: _animacion,
-          builder: (context, child) {
-            return Stack(
-              children: [
-                Positioned(
-                  top: _animacion.value, // Primera carretera moviéndose junto con el fondo
-                  left: 0,
-                  right: 0,
-                  child: SizedBox(
-                    height: alturaPantalla,
-                    width: anchoPantalla,
-                    child: SvgPicture.asset(
-                      'assets/images/calle.svg',
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: _animacion.value + alturaPantalla, // Segunda carretera para efecto continuo
-                  left: 0,
-                  right: 0,
-                  child: SizedBox(
-                    height: alturaPantalla,
-                    width: anchoPantalla,
-                    child: SvgPicture.asset(
-                      'assets/images/calle.svg',
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
+        // 🔹 Carretera sobre el paisaje, sin cambios
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          child: SizedBox(
+            height: alturaPantalla * 0.5, // Ajustamos la altura de la carretera
+            width: anchoPantalla,
+            child: SvgPicture.asset(
+              'assets/images/calle.svg',
+              fit: BoxFit.fitWidth, // Ajuste sin zoom
+            ),
+          ),
         ),
       ],
     );

@@ -6,10 +6,8 @@ class JuegoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: GameWidget(),
-      ),
+    return const Scaffold(
+      body: WidgetJuego(), // 🔹 Ahora `JuegoScreen` contiene `WidgetJuego`
     );
   }
 }
