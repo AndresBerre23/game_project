@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import '../widgets/escena_juego.dart';
+import '../widgets/personaje_widget.dart';
 
 class GameWidget extends StatefulWidget {
   const GameWidget({super.key});
@@ -16,8 +18,10 @@ class _GameWidgetState extends State<GameWidget> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(Duration(seconds: 1), (_) {
-      setState(() => segundos++);
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (mounted) {
+        setState(() => segundos++);
+      }
     });
   }
 
@@ -31,20 +35,20 @@ class _GameWidgetState extends State<GameWidget> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Positioned.fill(child: Container(color: Colors.grey[900])),
-        Align(
+        const EscenaJuego(),
+
+        const Align(
           alignment: Alignment(0, 0.5),
-          child: Container(
-            width: 50,
-            height: 80,
-            color: Colors.blue,
-            child: Center(child: Text('🏃', style: TextStyle(fontSize: 32))),
-          ),
+          child: PersonajeWidget(),
         ),
+
         Positioned(
           top: 16,
           left: 16,
-          child: Text('Tiempo: $segundos s', style: Theme.of(context).textTheme.bodyMedium),
+          child: Text(
+            'Tiempo: $segundos s',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         ),
       ],
     );
