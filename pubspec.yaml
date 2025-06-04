@@ -26,6 +26,4 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/images/calle.svg
-    - assets/images/paisaje.svg
-    - assets/images/Dom_Toretto.png
+    - assets/images/

@@ -1,20 +1,20 @@
-import 'package:flame/game.dart';
+// import 'package:flame/game.dart';
 
-class MiJuego extends FlameGame {
-  String fondoActual = 'paisaje.svg'; // Define el fondo inicial del juego
-  double animationValue = 0; // Posición inicial de desplazamiento
-  final double velocidadMovimiento = 100; // Velocidad de desplazamiento
+// class MiJuego extends FlameGame {
+//   String fondoActual = 'paisaje.svg'; // 🔹 Define el fondo inicial
+//   double animationValue = 0; // 🔹 Posición inicial para la animación
+//   final double velocidadMovimiento = 100; // 🔹 Velocidad de desplazamiento del fondo
 
-  @override
-  void update(double dt) {
-    super.update(dt);
+//   @override
+//   void update(double dt) {
+//     super.update(dt);
 
-    // Mueve la imagen hacia abajo continuamente
-    animationValue += velocidadMovimiento * dt;
+//     // 🔹 Mueve la imagen hacia abajo continuamente (para futuras animaciones)
+//     animationValue += velocidadMovimiento * dt;
 
-    // Si la imagen ha salido de la pantalla, la reseteamos para un efecto de bucle
-    if (animationValue > size.y) {
-      animationValue = 0;
-    }
-  }
-}
+//     // 🔹 Resetea la posición para un efecto de bucle
+//     if (animationValue > size.y) {
+//       animationValue = 0;
+//     }
+//   }
+// }
