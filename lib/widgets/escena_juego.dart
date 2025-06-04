@@ -1,10 +1,10 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class EscenaJuego extends StatefulWidget {
   final String fondoActual;
 
-  const EscenaJuego({Key? key, this.fondoActual = 'paisaje.svg'}) : super(key: key);
+  const EscenaJuego({super.key, this.fondoActual = 'paisaje.svg'});
 
   @override
   _EscenaJuegoState createState() => _EscenaJuegoState();
@@ -12,15 +12,23 @@ class EscenaJuego extends StatefulWidget {
 
 class _EscenaJuegoState extends State<EscenaJuego> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
+  late Animation<double> _animacion;
 
   @override
   void initState() {
     super.initState();
     
     _controller = AnimationController(
-      duration: const Duration(seconds: 3), // Duración de la animación
+      duration: const Duration(seconds: 5), // Velocidad de desplazamiento
       vsync: this,
-    )..repeat(reverse: true); // Animación va y viene (vaivén)
+    )..repeat(); // Movimiento infinito
+
+    double alturaPantalla = MediaQueryData.fromView(WidgetsBinding.instance.window).size.height;
+
+    _animacion = Tween<double>(
+      begin: 0, // Inicio en la pantalla
+      end: -alturaPantalla, // Se mueve hacia abajo
+    ).animate(_controller);
   }
 
   @override
@@ -31,53 +39,80 @@ class _EscenaJuegoState extends State<EscenaJuego> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    // Dimensiones de la pantalla
-    double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
-    
-    // Tween para el zoom progresivo: cambia entre 1.0 y 1.5
-    final animacionZoom = Tween<double>(
-      begin: 1.0,
-      end: 1.5,
-    ).animate(_controller);
-    
-    // Si deseas agregar desplazamiento vertical modifica este tween.
-    // Por ahora se deja sin movimiento para asegurar que la calle esté visible.
-    final animacionPosicion = Tween<double>(
-      begin: 0,
-      end: 0,
-    ).animate(_controller);
-    
+    final double alturaPantalla = MediaQuery.of(context).size.height;
+    final double anchoPantalla = MediaQuery.of(context).size.width;
+
     return Stack(
       children: [
-        // Fondo: imagen del paisaje (estática)
-        Positioned.fill(
-          child: SvgPicture.asset(
-            'assets/images/${widget.fondoActual}',
-            fit: BoxFit.cover,
-          ),
-        ),
-        // Carretera: animada y posicionada en la parte inferior
+        // 🔹 Fondo en movimiento infinito (2 imágenes para efecto continuo)
         AnimatedBuilder(
-          animation: _controller,
+          animation: _animacion,
           builder: (context, child) {
-            return Positioned(
-              left: 0,
-              right: 0,
-              bottom: animacionPosicion.value, // Actualmente sin desplazamiento vertical
-              child: Transform.scale(
-                scale: animacionZoom.value, // Aplica zoom progresivo
-                alignment: Alignment.bottomCenter, // Fija la parte inferior de la imagen
-                child: SizedBox(
-                  height: screenHeight, // Ajusta esta altura si se necesita otro recorte
-                  width: screenWidth,
-                  child: SvgPicture.asset(
-                    'assets/images/calle.svg',
-                    fit: BoxFit.cover,
-                    alignment: Alignment.bottomCenter, // Se alinea la parte inferior de la imagen
+            return Stack(
+              children: [
+                Positioned(
+                  top: _animacion.value, // Primer fondo moviéndose hacia abajo
+                  left: 0,
+                  right: 0,
+                  child: SizedBox(
+                    height: alturaPantalla,
+                    width: anchoPantalla,
+                    child: SvgPicture.asset(
+                      'assets/images/${widget.fondoActual}',
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
-              ),
+                Positioned(
+                  top: _animacion.value + alturaPantalla, // Segundo fondo para continuidad
+                  left: 0,
+                  right: 0,
+                  child: SizedBox(
+                    height: alturaPantalla,
+                    width: anchoPantalla,
+                    child: SvgPicture.asset(
+                      'assets/images/${widget.fondoActual}',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        // 🔹 Carretera sobre el paisaje, moviéndose sincronizadamente
+        AnimatedBuilder(
+          animation: _animacion,
+          builder: (context, child) {
+            return Stack(
+              children: [
+                Positioned(
+                  top: _animacion.value, // Primera carretera moviéndose junto con el fondo
+                  left: 0,
+                  right: 0,
+                  child: SizedBox(
+                    height: alturaPantalla,
+                    width: anchoPantalla,
+                    child: SvgPicture.asset(
+                      'assets/images/calle.svg',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: _animacion.value + alturaPantalla, // Segunda carretera para efecto continuo
+                  left: 0,
+                  right: 0,
+                  child: SizedBox(
+                    height: alturaPantalla,
+                    width: anchoPantalla,
+                    child: SvgPicture.asset(
+                      'assets/images/calle.svg',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ],
             );
           },
         ),
