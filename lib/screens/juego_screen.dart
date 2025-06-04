@@ -5,6 +5,7 @@ import 'package:game_project/widgets/escena_juego/animacion_control.dart';
 import 'package:game_project/widgets/escena_juego/carga_juego.dart';
 import 'package:game_project/widgets/escena_juego/carretera_animada.dart';
 import 'package:game_project/widgets/escena_juego/fondo_animado.dart';
+import 'package:game_project/widgets/movimiento/margen_coche.dart'; // 🔹 Importamos el nuevo archivo
 
 class JuegoScreen extends StatefulWidget {
   const JuegoScreen({super.key});
@@ -67,7 +68,14 @@ class _JuegoScreenState extends State<JuegoScreen> {
               children: [
                 FondoAnimado(miJuego: miJuego, anchoPantalla: anchoPantalla, alturaPantalla: alturaPantalla),
                 CarreteraAnimada(miJuego: miJuego, anchoPantalla: anchoPantalla, alturaPantalla: alturaPantalla),
-                const ContadorTiempo(), // 🔹 Ahora solo llamamos el contador
+                const ContadorTiempo(),
+
+                // 🔹 Usamos el nuevo widget MargenCoche
+                const Positioned(
+                  bottom: 70, // Mantiene la ubicación original
+                  left: 65,
+                  child: MargenCoche(), // Reemplazamos el código anterior con este nuevo widget
+                ),
               ],
             ),
     );

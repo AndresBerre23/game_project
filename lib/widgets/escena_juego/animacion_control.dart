@@ -9,7 +9,7 @@ class AnimacionControl {//la velocidad inicial se controla en juego_modelo.dart
   AnimacionControl(this.miJuego);
 
   void startAnimation(Function callback) {
-    _timer = Timer.periodic(const Duration(milliseconds: 16), (timer) {//cada 16ms actualiza la velocida
+    _timer = Timer.periodic(const Duration(milliseconds: 8), (timer) {//cada 16ms actualiza la velocida
       callback();
     });
   }
