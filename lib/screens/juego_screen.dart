@@ -5,10 +5,10 @@ import 'dart:async';
 
 class MiJuego extends FlameGame {
   String fondoActual = 'assets/images/paisaje.svg';
-  String carreteraActual = 'assets/images/calle.svg';  
+  String carreteraActual = 'assets/images/calle.svg';
   double animationValue = 0;
   double velocidadMovimiento = 100;
-  double factorIncrementoVelocidad = 5; // 🔹 Aceleración más frecuente
+  double factorIncrementoVelocidad = 5;
 }
 
 class JuegoScreen extends StatefulWidget {
@@ -19,22 +19,30 @@ class JuegoScreen extends StatefulWidget {
 }
 
 class _JuegoScreenState extends State<JuegoScreen> {
-  bool mostrarMensaje = true;
   final MiJuego miJuego = MiJuego();
   Timer? _timer;
-  Timer? _incrementoVelocidadTimer; // 🔹 Timer para incrementar velocidad más rápido
+  Timer? _incrementoVelocidadTimer;
+  bool imagenesCargadas = false; // 🔹 Nuevo estado para confirmar carga de imágenes
 
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 1), () {
-      setState(() {
-        mostrarMensaje = false;
-      });
-    });
-
     _startAnimation();
-    _startIncrementoVelocidad(); // 🔹 Inicio de aumento progresivo
+    _startIncrementoVelocidad();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _precacheImages(); // 🔹 Ahora se ejecuta aquí, evitando errores de contexto
+  }
+
+  void _precacheImages() async {
+    await precacheImage(AssetImage(miJuego.fondoActual), context);
+    await precacheImage(AssetImage(miJuego.carreteraActual), context);
+    setState(() {
+      imagenesCargadas = true; // 🔹 Ahora podemos mostrar la animación sin pantalla blanca
+    });
   }
 
   void _startAnimation() {
@@ -42,16 +50,17 @@ class _JuegoScreenState extends State<JuegoScreen> {
       setState(() {
         miJuego.animationValue += miJuego.velocidadMovimiento * 0.016;
         if (miJuego.animationValue > MediaQuery.of(context).size.height) {
-          miJuego.animationValue -= MediaQuery.of(context).size.height; 
+          miJuego.animationValue -= MediaQuery.of(context).size.height;
         }
       });
     });
   }
 
   void _startIncrementoVelocidad() {
-    _incrementoVelocidadTimer = Timer.periodic(const Duration(seconds: 1), (timer) { // 🔹 Incremento cada segundo
+    _incrementoVelocidadTimer =
+        Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() {
-        miJuego.velocidadMovimiento += miJuego.factorIncrementoVelocidad; // 🔹 Aumenta velocidad constantemente
+        miJuego.velocidadMovimiento += miJuego.factorIncrementoVelocidad;
       });
     });
   }
@@ -59,7 +68,7 @@ class _JuegoScreenState extends State<JuegoScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _incrementoVelocidadTimer?.cancel(); // 🔹 Detiene el incremento cuando se destruye el widget
+    _incrementoVelocidadTimer?.cancel();
     super.dispose();
   }
 
@@ -69,11 +78,13 @@ class _JuegoScreenState extends State<JuegoScreen> {
     final double alturaPantalla = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      body: mostrarMensaje
-          ? const Center(
-              child: Text(
-                "Cargando pantalla...",
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+      body: !imagenesCargadas // 🔹 Mantener fondo negro hasta que las imágenes estén listas
+          ? Container(
+              color: Colors.black,
+              child: const Center(
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                ),
               ),
             )
           : Stack(
@@ -85,7 +96,7 @@ class _JuegoScreenState extends State<JuegoScreen> {
                   width: anchoPantalla,
                   height: alturaPantalla,
                   child: Transform.scale(
-                    scale: 2.6, 
+                    scale: 2.6,
                     child: SvgPicture.asset(
                       miJuego.fondoActual,
                       fit: BoxFit.contain,
@@ -99,7 +110,7 @@ class _JuegoScreenState extends State<JuegoScreen> {
                   width: anchoPantalla,
                   height: alturaPantalla,
                   child: Transform.scale(
-                    scale: 2.6, 
+                    scale: 2.6,
                     child: SvgPicture.asset(
                       miJuego.fondoActual,
                       fit: BoxFit.contain,
@@ -114,7 +125,7 @@ class _JuegoScreenState extends State<JuegoScreen> {
                   width: anchoPantalla,
                   height: alturaPantalla,
                   child: Transform.scale(
-                    scale: 1.2, 
+                    scale: 1.2,
                     child: SvgPicture.asset(
                       miJuego.carreteraActual,
                       fit: BoxFit.contain,
@@ -128,7 +139,7 @@ class _JuegoScreenState extends State<JuegoScreen> {
                   width: anchoPantalla,
                   height: alturaPantalla,
                   child: Transform.scale(
-                    scale: 1.2, 
+                    scale: 1.2,
                     child: SvgPicture.asset(
                       miJuego.carreteraActual,
                       fit: BoxFit.contain,
