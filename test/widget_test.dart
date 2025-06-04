@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flame/game.dart';
-import 'package:game_project/game/game_controller.dart';
+import 'package:game_project/models/juego_modelo.dart';
 
 void main() {
   testWidgets('El juego carga correctamente', (WidgetTester tester) async {

@@ -24,7 +24,7 @@ class CarreteraAnimada extends StatelessWidget {
           width: anchoPantalla,
           height: alturaPantalla,
           child: Transform.scale(
-            scale: 1.5, // 🔹 Aumento del tamaño en 0.5
+            scale: 2.4, // 🔹 Aumento del tamaño en 0.5
             child: SvgPicture.asset(
               miJuego.carreteraActual,
               fit: BoxFit.contain,
@@ -38,7 +38,7 @@ class CarreteraAnimada extends StatelessWidget {
           width: anchoPantalla,
           height: alturaPantalla,
           child: Transform.scale(
-            scale: 1.5, // 🔹 Aumento del tamaño en 0.5
+            scale: 2.4, // 🔹 Aumento del tamaño en 0.5
             child: SvgPicture.asset(
               miJuego.carreteraActual,
               fit: BoxFit.contain,
