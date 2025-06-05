@@ -1,4 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:game_project/widgets/Coche/coche.dart';
+import 'package:game_project/widgets/movimiento/boton_acelerar.dart';
+import 'package:game_project/widgets/movimiento/boton_frenar.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 
 class MargenCoche extends StatefulWidget {
   const MargenCoche({super.key});
@@ -8,52 +13,74 @@ class MargenCoche extends StatefulWidget {
 }
 
 class _MargenCocheState extends State<MargenCoche> {
-  double posX = 50;
-  double posY = 50;
+  double posX = 125;
+  double posY = 600;
+  Timer? _timer;
 
-  void moverCoche(double dx, double dy) {
-    setState(() {
-      double nuevoX = posX + dx;
-      double nuevoY = posY + dy;
+  @override
+  void initState() {
+    super.initState();
 
-      // Permitir movimiento dentro de todo el cuadro grande
-      if (nuevoX >= 0 && nuevoX <= 250) { // 300 (ancho cuadro grande) - 50 (ancho cuadro azul)
-        posX = nuevoX;
-      }
-      if (nuevoY >= 0 && nuevoY <= 650) { // 700 (alto cuadro grande) - 50 (alto cuadro azul)
-        posY = nuevoY;
-      }
+    accelerometerEvents.listen((AccelerometerEvent event) {
+      setState(() {
+        double nuevoX = posX - event.x * 3;
+
+        if (nuevoX >= 0 && nuevoX <= 250) {
+          posX = nuevoX;
+        }
+      });
     });
+  }
+
+  void iniciarMovimiento(bool esAceleracion) {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
+      setState(() {
+        if (esAceleracion && posY > 50) {
+          posY -= 5;
+        } else if (!esAceleracion && posY < 650) {
+          posY += 5;
+        }
+      });
+    });
+  }
+
+  void detenerMovimiento() {
+    _timer?.cancel();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 300,
-      height: 700,
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey, width: 3),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            left: posX,
-            top: posY,
-            child: GestureDetector(
-              onPanUpdate: (details) {
-                moverCoche(details.delta.dx, details.delta.dy);
-              },
-              child: Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.blue, width: 3),
-                ),
-              ),
-            ),
+    return Column(
+      children: [
+        Container(
+          width: 300,
+          height: 700,
+          // decoration: BoxDecoration(
+          //   border: Border.all(color: Colors.grey, width: 3),
+          // ),
+          child: Stack(
+            children: [
+              Coche(posX: posX, posY: posY), // 🔹 Usamos el nuevo widget Coche
+            ],
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            BotonFrenar(onPressStart: () => iniciarMovimiento(false), onPressEnd: detenerMovimiento),
+            const SizedBox(width: 120),
+            BotonAcelerar(onPressStart: () => iniciarMovimiento(true), onPressEnd: detenerMovimiento),
+          ],
+        ),
+      ],
     );
   }
 }

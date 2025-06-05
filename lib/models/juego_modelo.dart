@@ -37,7 +37,7 @@ class MiJuego extends FlameGame {
   String fondoActual = 'assets/images/paisaje.svg';
   String carreteraActual = 'assets/images/calle.svg';
   double animationValue = 0;
-  double velocidadMovimiento = 150;//velocida inicial
+  double velocidadMovimiento = 200;//velocida inicial
   double factorIncrementoVelocidad = 2;
 
   // 🔹 Instancia de JuegoModelo para manejar el estado del juego

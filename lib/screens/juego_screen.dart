@@ -70,11 +70,11 @@ class _JuegoScreenState extends State<JuegoScreen> {
                 CarreteraAnimada(miJuego: miJuego, anchoPantalla: anchoPantalla, alturaPantalla: alturaPantalla),
                 const ContadorTiempo(),
 
-                // 🔹 Usamos el nuevo widget MargenCoche
+                // 🔹 Usamos el nuevo widget MargenCoche con acelerómetro y botones
                 const Positioned(
-                  bottom: 70, // Mantiene la ubicación original
+                  bottom: 70,
                   left: 65,
-                  child: MargenCoche(), // Reemplazamos el código anterior con este nuevo widget
+                  child: MargenCoche(),
                 ),
               ],
             ),
