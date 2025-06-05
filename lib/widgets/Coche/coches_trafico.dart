@@ -10,6 +10,18 @@ class CochesTrafico {
   late Timer spawnTimer;
   late Timer movementTimer;
 
+  void actualizarMovimientoCoches() {
+  for (int i = coches.length - 1; i >= 0; i--) {
+    coches[i]["y"] = (coches[i]["y"] ?? -100) + 3; // 🔹 Mueve los coches hacia abajo
+
+    if (coches[i]["y"]! > 700) { // 🔹 Elimina coches que salen de la pantalla
+      coches.removeAt(i);
+    }
+  }
+}
+
+
+
   void iniciarTrafico(Function actualizarEstado) {
     spawnTimer = Timer.periodic(Duration(milliseconds: spawnInterval), (timer) {
       actualizarEstado(() {

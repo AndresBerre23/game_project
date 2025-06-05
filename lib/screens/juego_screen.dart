@@ -30,33 +30,42 @@ class _JuegoScreenState extends State<JuegoScreen> {
   void _precacheImages() async {
     await precacheImage(AssetImage(miJuego.fondoActual), context);
     await precacheImage(AssetImage(miJuego.carreteraActual), context);
-    setState(() {
-      imagenesCargadas = true;
-    });
-
-    // 🔹 Mueve el coche principal cada 15ms (rápido)
-    animacionControl.startAnimation(() {
+    
+    if (mounted) { // 🔹 Verifica si el widget aún está en el árbol
       setState(() {
-        miJuego.animationValue += miJuego.velocidadMovimiento * 0.016;
-        if (miJuego.animationValue > MediaQuery.of(context).size.height) {
-          miJuego.animationValue -= MediaQuery.of(context).size.height;
-        }
+        imagenesCargadas = true;
       });
+    }
+
+    // 🔹 Mueve el coche principal cada 15ms
+    animacionControl.startAnimation(() {
+      if (mounted) { // 🔹 Verificación antes de setState
+        setState(() {
+          miJuego.animationValue += miJuego.velocidadMovimiento * 0.016;
+          if (miJuego.animationValue > MediaQuery.of(context).size.height) {
+            miJuego.animationValue -= MediaQuery.of(context).size.height;
+          }
+        });
+      }
     });
 
     // 🔹 Incrementa la velocidad cada 1s
     animacionControl.startIncrementoVelocidad(() {
-      setState(() {
-        miJuego.velocidadMovimiento += miJuego.factorIncrementoVelocidad;
-      });
+      if (mounted) { // 🔹 Verificación antes de setState
+        setState(() {
+          miJuego.velocidadMovimiento += miJuego.factorIncrementoVelocidad;
+        });
+      }
     });
 
     // 🔹 Genera coches de tráfico periódicamente
     animacionControl.startTrafficAnimation(() {
-      setState(() {
-        miJuego.generarCocheTrafico(); // 🔹 Genera coches alineados en su carril
-        miJuego.actualizarMovimientoCoches(); // 🔹 Mueve los coches de tráfico a la mitad de velocidad
-      });
+      if (mounted) { // 🔹 Verificación antes de setState
+        setState(() {
+          miJuego.generarCocheTrafico();
+          miJuego.actualizarMovimientoCoches();
+        });
+      }
     });
   }
 
