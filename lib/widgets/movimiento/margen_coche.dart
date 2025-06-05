@@ -121,9 +121,9 @@ class _MargenCocheState extends State<MargenCoche> {
         Container(
           width: 300,
           height: 700,
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey, width: 3),
-          ),
+          // decoration: BoxDecoration(
+          //   border: Border.all(color: Colors.grey, width: 3),
+          // ),
           child: Stack(
             children: [
               ...trafico.coches.map((coche) => Positioned(

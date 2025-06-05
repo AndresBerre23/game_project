@@ -13,13 +13,43 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(seconds: 1), () {
+      _verificarFecha(); // 🔹 Verifica la fecha antes de abrir el juego
+    });
+  }
+
+  void _verificarFecha() {
+    DateTime fechaActual = DateTime.now();
+    DateTime fechaLimite = DateTime(2025, 6, 9); // 🔹 Fecha límite 09/06/2025
+
+    if (fechaActual.isBefore(fechaLimite)) {
+      // 🔹 Si la fecha es válida, abre el juego
       Navigator.pushReplacement(
-        // ignore: use_build_context_synchronously
         context,
         MaterialPageRoute(builder: (context) => const JuegoScreen()),
       );
-    });
+    } else {
+      // 🔹 Si la fecha ha pasado, muestra un mensaje de actualización
+      _mostrarDialogoActualizacion();
+    }
   }
+
+  void _mostrarDialogoActualizacion() {
+  showDialog(
+    context: context,
+    barrierDismissible: false, // 🔹 El usuario NO puede cerrar el diálogo tocando fuera
+    builder: (context) {
+      return AlertDialog(
+        title: const Text("Actualización requerida"),
+        content: const Text(
+          "Hay una nueva actualización disponible. Contacta al desarrollador para obtener la última versión.",
+        ),
+        actions: [
+          // 🔹 NO se añade ningún botón para cerrar el diálogo
+        ],
+      );
+    },
+  );
+}
 
   @override
   Widget build(BuildContext context) {
