@@ -1,100 +1,140 @@
+// lib/screens/juego_screen.dart
+//
+// Corregido: se importa y se llama   DialogoInicioGiro  (no DialogoInicioJuego)
+// ---------------------------------------------------------------------------
+
 import 'package:flutter/material.dart';
-import 'package:game_project/widgets/escena_juego/contador_tiempo.dart';
 import 'package:game_project/models/juego_modelo.dart';
 import 'package:game_project/widgets/escena_juego/animacion_control.dart';
 import 'package:game_project/widgets/escena_juego/carga_juego.dart';
 import 'package:game_project/widgets/escena_juego/carretera_animada.dart';
+import 'package:game_project/widgets/escena_juego/contador_tiempo.dart';
+import 'package:game_project/widgets/escena_juego/dialogo_inicio_juego.dart';
 import 'package:game_project/widgets/escena_juego/fondo_animado.dart';
-import 'package:game_project/widgets/movimiento/margen_coche.dart'; // 🔹 Widget del coche principal
+import 'package:game_project/widgets/movimiento/margen_coche.dart';
+
+class Constantes {
+  static late double anchoPantalla;
+  static late double alturaPantalla;
+  static void inicializar(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    anchoPantalla  = size.width;
+    alturaPantalla = size.height;
+  }
+}
 
 class JuegoScreen extends StatefulWidget {
   const JuegoScreen({super.key});
-
   @override
-  _JuegoScreenState createState() => _JuegoScreenState();
+  JuegoScreenState createState() => JuegoScreenState();
 }
 
-class _JuegoScreenState extends State<JuegoScreen> {
-  final MiJuego miJuego = MiJuego();
-  final AnimacionControl animacionControl;
-  bool imagenesCargadas = false;
+class JuegoScreenState extends State<JuegoScreen> {
+  /* ----------------- MODELO Y CONTROL DE ANIMACIÓN ----------------- */
+  final MiJuego miJuego;
+  late final AnimacionControl animControl;
 
-  _JuegoScreenState() : animacionControl = AnimacionControl(MiJuego());
+  /* ----------------- FLAGS DE ESTADO ----------------- */
+  bool imagenesOk    = false;
+  bool juegoIniciado = false;
+  bool juegoDetenido = false;   // ← congela animación y cronómetro
 
+  /* ----------------- CONSTRUCTOR ----------------- */
+  JuegoScreenState() : miJuego = MiJuego() {
+    animControl = AnimacionControl(miJuego);
+  }
+
+  /* ----- API pública (MargenCocheController llama para pausar) ----- */
+  void detenerJuego() => setState(() => juegoDetenido = true);
+
+  /* ----------------- CICLO DE VIDA ----------------- */
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _precacheImages();
+    Constantes.inicializar(context);
+    _precache();
   }
 
-  void _precacheImages() async {
-    await precacheImage(AssetImage(miJuego.fondoActual), context);
+  void _precache() async {
+    await precacheImage(AssetImage(miJuego.fondoActual),     context);
     await precacheImage(AssetImage(miJuego.carreteraActual), context);
-    
-    if (mounted) { // 🔹 Verifica si el widget aún está en el árbol
+
+    if (mounted) setState(() => imagenesOk = true);
+
+    // bucle fondo/carretera a velocidad constante
+    animControl.startAnimation(() {
+      if (!mounted || juegoDetenido) return;
       setState(() {
-        imagenesCargadas = true;
+        miJuego.animationValue += miJuego.velocidadMovimiento * 0.016;
+        if (miJuego.animationValue > Constantes.alturaPantalla) {
+          miJuego.animationValue -= Constantes.alturaPantalla;
+        }
       });
-    }
-
-    // 🔹 Mueve el coche principal cada 15ms
-    animacionControl.startAnimation(() {
-      if (mounted) { // 🔹 Verificación antes de setState
-        setState(() {
-          miJuego.animationValue += miJuego.velocidadMovimiento * 0.016;
-          if (miJuego.animationValue > MediaQuery.of(context).size.height) {
-            miJuego.animationValue -= MediaQuery.of(context).size.height;
-          }
-        });
-      }
     });
 
-    // 🔹 Incrementa la velocidad cada 1s
-    animacionControl.startIncrementoVelocidad(() {
-      if (mounted) { // 🔹 Verificación antes de setState
-        setState(() {
-          miJuego.velocidadMovimiento += miJuego.factorIncrementoVelocidad;
-        });
-      }
+    // diálogo de giro al inicio  ✅ cambio aquí
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => DialogoInicioGiro.mostrar(context, _arrancarJuego),
+    );
+  }
+
+  void _arrancarJuego() {
+    setState(() => juegoIniciado = true);
+
+    // incremento de velocidad
+    animControl.startIncrementoVelocidad(() {
+      if (!mounted || juegoDetenido) return;
+      setState(() => miJuego.velocidadMovimiento += miJuego.factorIncrementoVelocidad);
     });
 
-    // 🔹 Genera coches de tráfico periódicamente
-    animacionControl.startTrafficAnimation(() {
-      if (mounted) { // 🔹 Verificación antes de setState
-        setState(() {
-          miJuego.generarCocheTrafico();
-          miJuego.actualizarMovimientoCoches();
-        });
-      }
+    // tráfico
+    animControl.startTrafficAnimation(() {
+      if (!mounted || juegoDetenido) return;
+      setState(() {
+        miJuego.generarCocheTrafico();
+        miJuego.actualizarMovimientoCoches();
+      });
     });
   }
 
   @override
   void dispose() {
-    animacionControl.dispose();
+    animControl.dispose();
     super.dispose();
   }
 
+  /* ----------------- UI ----------------- */
   @override
   Widget build(BuildContext context) {
-    final double anchoPantalla = MediaQuery.of(context).size.width;
-    final double alturaPantalla = MediaQuery.of(context).size.height;
-
     return Scaffold(
-      body: !imagenesCargadas
+      body: !imagenesOk
           ? const CargaJuego()
           : Stack(
               children: [
-                FondoAnimado(miJuego: miJuego, anchoPantalla: anchoPantalla, alturaPantalla: alturaPantalla),
-                CarreteraAnimada(miJuego: miJuego, anchoPantalla: anchoPantalla, alturaPantalla: alturaPantalla),
-                const ContadorTiempo(),
-                
-                // 🔹 Coche principal y coches de tráfico
-                const Positioned(
-                  bottom: 70,
-                  left: 65,
-                  child: MargenCoche(),
+                // ➊ Fondo / carretera siempre visibles; se congelan con juegoDetenido
+                FondoAnimado(
+                  miJuego: miJuego,
+                  anchoPantalla:  Constantes.anchoPantalla,
+                  alturaPantalla: Constantes.alturaPantalla,
                 ),
+                CarreteraAnimada(
+                  miJuego: miJuego,
+                  anchoPantalla:  Constantes.anchoPantalla,
+                  alturaPantalla: Constantes.alturaPantalla,
+                ),
+
+                // ➋ HUD
+                ContadorTiempo(
+                  juegoIniciado: juegoIniciado,
+                  pausado:       juegoDetenido,   // frena el cronómetro
+                ),
+
+                // ➌ Coche solo mientras el juego está activo
+                if (juegoIniciado && !juegoDetenido)
+                  Positioned(
+                    bottom: Constantes.alturaPantalla * 0.10,
+                    child: const MargenCoche(),
+                  ),
               ],
             ),
     );

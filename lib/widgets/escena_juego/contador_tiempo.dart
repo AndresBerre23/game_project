@@ -2,59 +2,88 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 class ContadorTiempo extends StatefulWidget {
-  const ContadorTiempo({super.key});
+  const ContadorTiempo({
+    super.key,
+    required this.juegoIniciado,
+    required this.pausado,        // ← NUEVO
+  });
+
+  final bool juegoIniciado;
+  final bool pausado;             // ← NUEVO
 
   @override
-  // ignore: library_private_types_in_public_api
   _ContadorTiempoState createState() => _ContadorTiempoState();
 }
 
 class _ContadorTiempoState extends State<ContadorTiempo> {
-  int segundosJugados = 0;
-  Timer? _contadorTiempo;
+  int  _segundos = 0;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _contadorTiempo = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() {
-        segundosJugados++;
-      });
+    if (widget.juegoIniciado && !widget.pausado) _arrancar();
+  }
+
+  @override
+  void didUpdateWidget(covariant ContadorTiempo old) {
+    super.didUpdateWidget(old);
+
+    // ① El juego acaba de arrancar → iniciar
+    if (widget.juegoIniciado && !old.juegoIniciado) {
+      _segundos = 0;
+      _arrancar();
+    }
+
+    // ② Pasa de activo a pausado → detener
+    if (widget.pausado && !old.pausado) {
+      _timer?.cancel();
+    }
+  }
+
+  void _arrancar() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!widget.pausado) {
+        setState(() => _segundos++);
+      }
     });
   }
 
   @override
   void dispose() {
-    _contadorTiempo?.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
-  String _formatoTiempo() {
-    int minutos = segundosJugados ~/ 60;
-    int segundos = segundosJugados % 60;
-    return "$minutos:${segundos.toString().padLeft(2, '0')}";
+  String _fmt() {
+    final m = _segundos ~/ 60;
+    final s = (_segundos % 60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea( // 🔹 Evita solapamiento con el sistema
+    final color = Theme.of(context).primaryColor;
+    return SafeArea(
       child: Align(
-        alignment: Alignment.topRight, // 🔹 Mantiene alineación a la derecha
+        alignment: Alignment.topRight,
         child: Padding(
           padding: const EdgeInsets.only(top: 10, right: 20),
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              // ignore: deprecated_member_use
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black,
               borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: color, width: 2),
             ),
             child: Text(
-              _formatoTiempo(),
-              style: const TextStyle(
+              widget.juegoIniciado ? _fmt() : '00:00',
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: color,
+                letterSpacing: 1.2,
               ),
             ),
           ),

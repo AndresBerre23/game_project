@@ -1,53 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:game_project/screens/juego_screen.dart';
 
-class ChoqueJuegoScreen extends StatelessWidget {
-  final int tiempoSobrevivido;
+class ChoqueJuegoScreen {
+  static void mostrar(
+    BuildContext context,
+    int tiempoSobrevivido,
+    VoidCallback detenerJuego,
+  ) {
+    final colorNeon = Theme.of(context).primaryColor;
 
-  const ChoqueJuegoScreen({super.key, required this.tiempoSobrevivido});
+    detenerJuego();   // pausa fondo/carretera
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '🚗 ¡Choque! 🚧',
-              style: TextStyle(
-                color: Colors.red,
-                fontSize: 40,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Tiempo sobrevivido: $tiempoSobrevivido segundos',
-              style: TextStyle(color: Colors.white, fontSize: 24),
-            ),
-            const SizedBox(height: 40),
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.8),
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.black,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+            side: BorderSide(color: colorNeon, width: 2),
+          ),
+          title: const Text(
+            '🚗 ¡Perdiste! 🚧',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.red, fontSize: 30, fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            'Tiempo: $tiempoSobrevivido s',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 24),
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: const BorderSide(color: Colors.red, width: 2),
+                ),
+              ),
               onPressed: () {
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => JuegoScreen(),
-                  ), // 🔹 Reinicia el juego
-                  (route) =>
-                      false, // 🔹 Elimina todas las pantallas anteriores del historial
+                  MaterialPageRoute(builder: (_) => const JuegoScreen()),
+                  (route) => false,
                 );
               },
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text(
-                'Volver a jugar',
-                style: TextStyle(color: Colors.white, fontSize: 20),
-              ),
+              child: const Text('Volver a jugar', style: TextStyle(color: Colors.white, fontSize: 20)),
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
