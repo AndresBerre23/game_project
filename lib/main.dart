@@ -10,6 +10,9 @@ void main() {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]).then((_) {
+    // 🔹 Mantener la pantalla activa
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+
     runApp(const MyApp());
   });
 }

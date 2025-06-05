@@ -5,7 +5,7 @@ import 'package:game_project/widgets/escena_juego/animacion_control.dart';
 import 'package:game_project/widgets/escena_juego/carga_juego.dart';
 import 'package:game_project/widgets/escena_juego/carretera_animada.dart';
 import 'package:game_project/widgets/escena_juego/fondo_animado.dart';
-import 'package:game_project/widgets/movimiento/margen_coche.dart'; // 🔹 Importamos el nuevo archivo
+import 'package:game_project/widgets/movimiento/margen_coche.dart'; // 🔹 Widget del coche principal
 
 class JuegoScreen extends StatefulWidget {
   const JuegoScreen({super.key});
@@ -34,6 +34,7 @@ class _JuegoScreenState extends State<JuegoScreen> {
       imagenesCargadas = true;
     });
 
+    // 🔹 Mueve el coche principal cada 15ms (rápido)
     animacionControl.startAnimation(() {
       setState(() {
         miJuego.animationValue += miJuego.velocidadMovimiento * 0.016;
@@ -43,9 +44,18 @@ class _JuegoScreenState extends State<JuegoScreen> {
       });
     });
 
+    // 🔹 Incrementa la velocidad cada 1s
     animacionControl.startIncrementoVelocidad(() {
       setState(() {
         miJuego.velocidadMovimiento += miJuego.factorIncrementoVelocidad;
+      });
+    });
+
+    // 🔹 Genera coches de tráfico periódicamente
+    animacionControl.startTrafficAnimation(() {
+      setState(() {
+        miJuego.generarCocheTrafico(); // 🔹 Genera coches alineados en su carril
+        miJuego.actualizarMovimientoCoches(); // 🔹 Mueve los coches de tráfico a la mitad de velocidad
       });
     });
   }
@@ -69,8 +79,8 @@ class _JuegoScreenState extends State<JuegoScreen> {
                 FondoAnimado(miJuego: miJuego, anchoPantalla: anchoPantalla, alturaPantalla: alturaPantalla),
                 CarreteraAnimada(miJuego: miJuego, anchoPantalla: anchoPantalla, alturaPantalla: alturaPantalla),
                 const ContadorTiempo(),
-
-                // 🔹 Usamos el nuevo widget MargenCoche con acelerómetro y botones
+                
+                // 🔹 Coche principal y coches de tráfico
                 const Positioned(
                   bottom: 70,
                   left: 65,
