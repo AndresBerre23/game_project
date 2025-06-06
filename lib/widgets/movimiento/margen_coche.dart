@@ -59,8 +59,8 @@ class _MargenCocheState extends State<MargenCoche> {
                         angle: -pi / 2, // Rota 90° en sentido antihorario.
                         child: SvgPicture.asset(
                           coche["imagen"] as String,
-                          width: anchoPantalla * 0.068,
-                          height: alturaPantalla * 0.037,
+                          width: anchoPantalla * 0.09,
+                          height: alturaPantalla * 0.04,
                         ),
                       ),
                     ),
