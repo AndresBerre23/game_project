@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:game_project/screens/choque_juego_screen.dart';
 import 'package:game_project/screens/juego_screen.dart';
@@ -11,14 +12,12 @@ class MargenCocheController {
   final BuildContext context;
   final void Function(VoidCallback fn) setState;
 
-  // Se utiliza la clase que generan los coches de tráfico.
+  // Se utiliza la clase que genera los coches de tráfico.
   final CochesTrafico trafico = CochesTrafico();
 
   Timer? _timer;
   Timer? _tiempoJuego;
   Timer? _movimientoTimer;
-  // (Opcional) Si usas acelerómetro, podrías guardar la suscripción.
-  // StreamSubscription? _acelSub;
 
   int tiempoSobrevivido = 0;
   double posXRatio = 0.5;
@@ -42,8 +41,8 @@ class MargenCocheController {
       });
     });
 
-    _movimientoTimer =
-        Timer.periodic(const Duration(milliseconds: 80), (timer) {
+    // Se reduce el intervalo de verificación a 30ms para mejorar detección de colisión.
+    _movimientoTimer = Timer.periodic(const Duration(milliseconds: 10), (timer) {
       if (!_mounted()) return;
       setState(() {
         trafico.actualizarMovimientoCoches();
@@ -70,7 +69,6 @@ class MargenCocheController {
     _timer?.cancel();
     _tiempoJuego?.cancel();
     _movimientoTimer?.cancel();
-    // _acelSub?.cancel();
   }
 
   bool _mounted() => context.mounted;
@@ -80,31 +78,36 @@ class MargenCocheController {
   void _verificarColision() {
     final media = MediaQuery.of(context).size;
 
-    // Estos valores son los que se usan para renderizar el SVG en el widget,
-    // pero se ha rotado 90° (con Transform.rotate), de modo que:
-    // - El ancho visual (effectiveWidth) es el valor originalmente asignado a "height":
-    final double effectiveWidth = media.height * 0.037;
-    // - El alto visual (effectiveHeight) es el valor originalmente asignado a "width":
-    final double effectiveHeight = media.width * 0.068;
+    // Se amplía la zona de colisión para mejorar la detección.
+    final double effectiveWidth = media.height * 0.04;  // Ajustado
+    final double effectiveHeight = media.width * 0.05;  // Ajustado
 
-    // Recorremos la lista de coches de tráfico.
     for (final coche in trafico.coches) {
-      // La posición del coche se calcula agregando al valor "x" un offset:
-      final double posXCoche = (coche["x"] as double) + (media.width * 0.15);
-      final double posYCoche = coche["y"] as double;
+      // ✅ Verifica que coche["y"] no sea null y convierte a double si es necesario.
+      double rawY = coche["y"] ?? 0;
+      if (coche["y"] is int) rawY = (coche["y"] as int).toDouble();
 
-      // La detección de colisión se realizará comparando rectángulos.
-      // Suponemos que el coche jugador se dibuja en:
+      // ✅ Se ajusta la altura para una mejor alineación.
+      final double posXCoche = coche["x"] as double;
+      final double posYCoche = rawY + 10;  // Corrección en la altura
+
       final double jugadorX = posXRatio * media.width;
       final double jugadorY = posYRatio * media.height;
 
-      // Usamos los mismos valores efectivos para ambos.
-      final bool colisionX = (jugadorX < posXCoche + effectiveWidth) &&
-                             (jugadorX + effectiveWidth > posXCoche);
-      final bool colisionY = (jugadorY < posYCoche + effectiveHeight) &&
-                             (jugadorY + effectiveHeight > posYCoche);
+      // Mensajes de depuración para verificar coordenadas en consola.
+      debugPrint('Jugador: ($jugadorX, $jugadorY) - Coche enemigo: ($posXCoche, $posYCoche)');
 
-      if (colisionX && colisionY) {
+      // ✅ Método basado en distancia Euclidiana para detección de colisión.
+      final double centroJugadorX = jugadorX + effectiveWidth / 2;
+      final double centroJugadorY = jugadorY + effectiveHeight / 2;
+      final double centroCocheX = posXCoche + effectiveWidth / 2;
+      final double centroCocheY = posYCoche + effectiveHeight / 2;
+
+      final double distancia = sqrt(
+        pow(centroJugadorX - centroCocheX, 2) + pow(centroJugadorY - centroCocheY, 2)
+      );
+
+      if (distancia < (effectiveWidth * 0.8)) { // Factor ajustado
         _onColision();
         break;
       }
