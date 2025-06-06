@@ -1,4 +1,3 @@
-import 'package:flame/game.dart';
 import 'dart:math';
 
 class JuegoModelo {
@@ -22,7 +21,6 @@ class JuegoModelo {
     this.intervaloSpawnMoneda = 1.5,
   });
 
-  // Método para reiniciar el estado del juego
   void reiniciar() {
     puntaje = 0;
     segundosJugados = 0;
@@ -34,37 +32,32 @@ class JuegoModelo {
   }
 }
 
-class MiJuego extends FlameGame {
+class MiJuego {
   String fondoActual = 'assets/images/paisaje.svg';
   String carreteraActual = 'assets/images/calle.svg';
   double animationValue = 0;
-  double velocidadMovimiento = 200; // Velocidad inicial
+  double velocidadMovimiento = 200;
   double factorIncrementoVelocidad = 2;
 
-  // 🔹 Instancia de JuegoModelo para manejar el estado del juego
   final JuegoModelo modeloJuego = JuegoModelo();
 
-  // 🔹 Lista de coches de tráfico
   List<Map<String, double>> cochesTrafico = [];
 
   Random random = Random();
 
-  // 🔹 Método para generar coches de tráfico aleatoriamente
   void generarCocheTrafico() {
-  int carril = random.nextInt(3); // 🔹 Genera un número entre 0 y 2
-  double anchoCarril = 300 / 3; // 🔹 Divide el ancho total en 3 carriles
-  double posX = carril * anchoCarril + (anchoCarril / 2) - 0; // 🔹 Ajustamos 10 píxeles más a la izquierda
-  cochesTrafico.add({"x": posX, "y": -100}); // 🔹 Aparece fuera de la pantalla
-}
+    int carril = random.nextInt(3); // Carriles: 0, 1, 2
+    double anchoCarril = 300 / 3;
+    double posX = carril * anchoCarril + (anchoCarril / 2);
+    cochesTrafico.add({"x": posX, "y": -100});
+  }
 
-
-  // 🔹 Método para actualizar el movimiento de los coches de tráfico
   void actualizarMovimientoCoches() {
     for (int i = cochesTrafico.length - 1; i >= 0; i--) {
-      cochesTrafico[i]["y"] = (cochesTrafico[i]["y"] ?? -100) + 3; // 🔹 Baja más lento
+      cochesTrafico[i]["y"] = (cochesTrafico[i]["y"] ?? -100) + 3;
 
       if ((cochesTrafico[i]["y"] ?? 0) > 700) {
-        cochesTrafico.removeAt(i); // 🔹 Desaparece cuando sale de pantalla
+        cochesTrafico.removeAt(i);
       }
     }
   }

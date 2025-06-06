@@ -1,4 +1,6 @@
+import 'dart:math'; // Asegúrate de importarlo.
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:game_project/services/margen_coche_controller.dart';
 import 'package:game_project/widgets/coche/coche.dart';
 import 'package:game_project/widgets/movimiento/boton_acelerar.dart';
@@ -19,7 +21,6 @@ class _MargenCocheState extends State<MargenCoche> {
   void initState() {
     super.initState();
     controller = MargenCocheController(context, setState);
-
     iniciarJuego();
   }
 
@@ -49,17 +50,26 @@ class _MargenCocheState extends State<MargenCoche> {
           child: Center(
             child: Stack(
               children: [
-                if (juegoIniciado) ...controller.trafico.coches.map((coche) => Positioned(
-                      left: coche["x"]! + (anchoPantalla * 0.15),
-                      top: coche["y"],
-                      child: Container(
-                        width: anchoPantalla * 0.12, 
-                        height: alturaPantalla * 0.1, 
-                        color: Colors.red,
-                      ),
-                )),
                 if (juegoIniciado)
-                  Coche(posX: controller.posXRatio * anchoPantalla, posY: controller.posYRatio * alturaPantalla),
+                  ...controller.trafico.coches.map(
+                    (coche) => Positioned(
+                      left: (coche["x"] as double) + (anchoPantalla * 0.15),
+                      top: coche["y"] as double,
+                      child: Transform.rotate(
+                        angle: -pi / 2, // Rota 90° en sentido antihorario.
+                        child: SvgPicture.asset(
+                          coche["imagen"] as String,
+                          width: anchoPantalla * 0.068,
+                          height: alturaPantalla * 0.037,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (juegoIniciado)
+                  Coche(
+                    posX: controller.posXRatio * anchoPantalla,
+                    posY: controller.posYRatio * alturaPantalla,
+                  ),
               ],
             ),
           ),
@@ -69,9 +79,15 @@ class _MargenCocheState extends State<MargenCoche> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              BotonFrenar(onPressStart: () => controller.iniciarMovimiento(false), onPressEnd: controller.detenerMovimiento),
+              BotonFrenar(
+                onPressStart: () => controller.iniciarMovimiento(false),
+                onPressEnd: controller.detenerMovimiento,
+              ),
               SizedBox(width: 300),
-              BotonAcelerar(onPressStart: () => controller.iniciarMovimiento(true), onPressEnd: controller.detenerMovimiento),
+              BotonAcelerar(
+                onPressStart: () => controller.iniciarMovimiento(true),
+                onPressEnd: controller.detenerMovimiento,
+              ),
             ],
           ),
       ],

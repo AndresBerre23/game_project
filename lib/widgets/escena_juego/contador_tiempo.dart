@@ -1,41 +1,46 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:game_project/widgets/style/neon_text.dart';
 
 class ContadorTiempo extends StatefulWidget {
   const ContadorTiempo({
     super.key,
     required this.juegoIniciado,
-    required this.pausado,        // ← NUEVO
+    required this.pausado,
   });
 
   final bool juegoIniciado;
-  final bool pausado;             // ← NUEVO
+  final bool pausado;
 
   @override
   _ContadorTiempoState createState() => _ContadorTiempoState();
 }
 
-class _ContadorTiempoState extends State<ContadorTiempo> {
-  int  _segundos = 0;
+class _ContadorTiempoState extends State<ContadorTiempo>
+    with SingleTickerProviderStateMixin {
+  int _segundos = 0;
   Timer? _timer;
+  late AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
     if (widget.juegoIniciado && !widget.pausado) _arrancar();
+
+    _controller = AnimationController(
+      duration: const Duration(seconds: 6),
+      vsync: this,
+    )..repeat();
   }
 
   @override
   void didUpdateWidget(covariant ContadorTiempo old) {
     super.didUpdateWidget(old);
-
-    // ① El juego acaba de arrancar → iniciar
     if (widget.juegoIniciado && !old.juegoIniciado) {
       _segundos = 0;
       _arrancar();
     }
-
-    // ② Pasa de activo a pausado → detener
     if (widget.pausado && !old.pausado) {
       _timer?.cancel();
     }
@@ -53,6 +58,7 @@ class _ContadorTiempoState extends State<ContadorTiempo> {
   @override
   void dispose() {
     _timer?.cancel();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -64,31 +70,87 @@ class _ContadorTiempoState extends State<ContadorTiempo> {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).primaryColor;
+    final startColor = Theme.of(context).primaryColor;
+    final endColor = Theme.of(context).colorScheme.secondary;
+
     return SafeArea(
       child: Align(
         alignment: Alignment.topRight,
         child: Padding(
           padding: const EdgeInsets.only(top: 10, right: 20),
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.black,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: color, width: 2),
-            ),
-            child: Text(
-              widget.juegoIniciado ? _fmt() : '00:00',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: color,
-                letterSpacing: 1.2,
-              ),
-            ),
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return CustomPaint(
+                painter: _NeonBorderPainter(
+                  progress: _controller.value,
+                  startColor: startColor,
+                  endColor: endColor,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: NeonText(
+                    text: widget.juegoIniciado ? _fmt() : '00:00',
+                    fontSize: 24, // Tamaño del texto
+                    textColor: Colors.white, // Color del texto
+                    glowColor:
+                        const Color.fromARGB(255, 30, 255, 0), // Puedes cambiarlo a cualquier color de neón
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
+  }
+}
+
+class _NeonBorderPainter extends CustomPainter {
+  final double progress;
+  final Color startColor;
+  final Color endColor;
+
+  _NeonBorderPainter({
+    required this.progress,
+    required this.startColor,
+    required this.endColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint =
+        Paint()
+          ..shader = SweepGradient(
+            startAngle: 0,
+            endAngle: 2 * pi,
+            colors: [startColor, endColor, startColor],
+            stops: [
+              (progress + 0.0) % 1.0,
+              (progress + 0.5) % 1.0,
+              (progress + 1.0) % 1.0,
+            ],
+          ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3;
+
+    final RRect rRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(1.5, 1.5, size.width - 3, size.height - 3),
+      Radius.circular(12),
+    );
+
+    canvas.drawRRect(rRect, paint);
+  }
+
+  @override
+  bool shouldRepaint(_NeonBorderPainter oldDelegate) {
+    return oldDelegate.progress != progress;
   }
 }
