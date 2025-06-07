@@ -19,8 +19,14 @@ jobs:
           flutter-version: '3.32.2'
           channel: stable
 
-      - name: 🔍 Verificar Flutter
+      - name: 🔍 Verificar versión de Flutter
         run: flutter --version
+
+      - name: 🧹 Limpiar build (flutter clean)
+        run: flutter clean
+
+      - name: 📂 Listar archivos clave para debug
+        run: ls -R lib/widgets/coche
 
       - name: 📦 Obtener dependencias
         run: flutter pub get
