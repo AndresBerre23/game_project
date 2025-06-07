@@ -3,31 +3,17 @@ name: Build APK
 on:
   push:
     tags:
-      - 'v*' # Se ejecutará cuando se cree un nuevo tag (ejemplo: v1.1.0)
+      - 'v*'  # Se ejecutará cuando crees un tag, por ejemplo: v1.1.0
 
 jobs:
   build:
+    container:
+      image: cirrusci/flutter:3.20.0
     runs-on: ubuntu-latest
 
     steps:
       - name: 🛠️ Clonar repositorio
         uses: actions/checkout@v3
-
-      - name: 📥 Configurar Flutter manualmente
-        run: |
-          # Creación del directorio para Flutter
-          mkdir -p $HOME/flutter
-          # Clonar el repositorio oficial de Flutter en $HOME/flutter
-          git clone https://github.com/flutter/flutter.git $HOME/flutter
-          cd $HOME/flutter
-          git fetch --all --tags
-          # Realiza el checkout a la versión 3.20.0
-          git checkout 3.20.0 || (echo "No se encontró la versión 3.20.0" && exit 1)
-          # Agregar Flutter al PATH para todos los siguientes pasos
-          echo "$HOME/flutter/bin" >> $GITHUB_PATH
-          # Validar la instalación de Flutter
-          flutter doctor
-          flutter precache
 
       - name: 🔎 Verificar versión de Flutter
         run: flutter --version
