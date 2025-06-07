@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:game_project/screens/juego_screen.dart';
-import 'package:game_project/widgets/style/neon_text.dart';
-import 'package:game_project/widgets/style/componentes_neon.dart';
 
 class ChoqueJuegoScreen {
   static void mostrar(
@@ -11,52 +9,48 @@ class ChoqueJuegoScreen {
   ) {
     final colorNeon = Theme.of(context).primaryColor;
 
-    detenerJuego(); // pausa fondo/carretera
+    detenerJuego();   // pausa fondo/carretera
 
     showDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.8),
-      barrierDismissible: false, // evita cerrar tocando fuera
       builder: (context) {
-        return WillPopScope(
-          onWillPop: () async => false, // evita cerrar con botón atrás
-          child: AlertDialog(
-            backgroundColor: Colors.black,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-              side: BorderSide(color: colorNeon, width: 4), // 🔥 Borde neón más visible
-            ),
-            title: NeonText(
-              text: '🚗 ¡Perdiste! 🚧',
-              fontSize: 30,
-              textColor: Colors.redAccent,
-              glowColor: Colors.redAccent, // 🔥 Texto con efecto neón rojo
-            ),
-            content: NeonText(
-              text: 'Tiempo: $tiempoSobrevivido s',
-              fontSize: 24,
-              textColor: Colors.white,
-              glowColor: Colors.cyanAccent, // 🔥 Resaltar con neón azul
-            ),
-            actionsAlignment: MainAxisAlignment.center,
-            actions: [
-              Center(
-                child: NeonButtonBorder(
-                  text: 'Volver a jugar',
-                  fontSize: 20,
-                  startColor: const Color.fromARGB(255, 0, 242, 56), // 🔥 Color inicial del borde neón
-                  endColor: const Color.fromARGB(255, 255, 251, 0), // ⚡ Color final del borde neón
-                  onPressed: () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (_) => const JuegoScreen()),
-                      (route) => false,
-                    );
-                  },
+        return AlertDialog(
+          backgroundColor: Colors.black,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+            side: BorderSide(color: colorNeon, width: 2),
+          ),
+          title: const Text(
+            '🚗 ¡Perdiste! 🚧',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.red, fontSize: 30, fontWeight: FontWeight.bold),
+          ),
+          content: Text(
+            'Tiempo: $tiempoSobrevivido s',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 24),
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.black,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: const BorderSide(color: Colors.red, width: 2),
                 ),
               ),
-            ],
-          ),
+              onPressed: () {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const JuegoScreen()),
+                  (route) => false,
+                );
+              },
+              child: const Text('Volver a jugar', style: TextStyle(color: Colors.white, fontSize: 20)),
+            ),
+          ],
         );
       },
     );

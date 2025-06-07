@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:game_project/screens/choque_juego_screen.dart';
 import 'package:game_project/screens/juego_screen.dart';
@@ -11,39 +10,36 @@ class MargenCocheController {
 
   final BuildContext context;
   final void Function(VoidCallback fn) setState;
-
-  // Se utiliza la clase que genera los coches de tráfico.
   final CochesTrafico trafico = CochesTrafico();
 
   Timer? _timer;
   Timer? _tiempoJuego;
   Timer? _movimientoTimer;
+  StreamSubscription? _acelSub;
 
   int tiempoSobrevivido = 0;
   double posXRatio = 0.5;
   double posYRatio = 0.5;
-
-  // ---------------------- API del Juego ----------------------
+  bool _colisionDetectada = false;
 
   void iniciarJuego() {
-    trafico.iniciarTrafico((fn) => setState(fn));
+    trafico.iniciarTrafico(setState, context); // Se envía 'context' para cálculos correctos
 
-    _tiempoJuego = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_mounted()) setState(() => tiempoSobrevivido++);
-    });
+    _tiempoJuego = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _mounted() ? setState(() => tiempoSobrevivido++) : null,
+    );
 
-    // Inicia la lectura del acelerómetro para mover el coche (opcional).
-    accelerometerEvents.listen((event) {
-      if (!_mounted()) return;
+    _acelSub = accelerometerEvents.listen((event) {
+      if (!_mounted() || _colisionDetectada) return;
       setState(() {
         final nuevoX = posXRatio - event.x * 0.002;
-        if (nuevoX >= 0.2 && nuevoX <= 0.72) posXRatio = nuevoX;
+        if (nuevoX >= 0.20 && nuevoX <= 0.75) posXRatio = nuevoX;
       });
     });
 
-    // Se reduce el intervalo de verificación a 30ms para mejorar detección de colisión.
-    _movimientoTimer = Timer.periodic(const Duration(milliseconds: 10), (timer) {
-      if (!_mounted()) return;
+    _movimientoTimer = Timer.periodic(const Duration(milliseconds: 80), (_) {
+      if (!_mounted() || _colisionDetectada) return;
       setState(() {
         trafico.actualizarMovimientoCoches();
         _verificarColision();
@@ -54,7 +50,7 @@ class MargenCocheController {
   void iniciarMovimiento(bool acelerar) {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(milliseconds: 50), (_) {
-      if (!_mounted()) return;
+      if (!_mounted() || _colisionDetectada) return;
       setState(() {
         final nuevoY = posYRatio + (acelerar ? -0.008 : 0.008);
         if (nuevoY >= 0.25 && nuevoY <= 0.75) posYRatio = nuevoY;
@@ -69,65 +65,57 @@ class MargenCocheController {
     _timer?.cancel();
     _tiempoJuego?.cancel();
     _movimientoTimer?.cancel();
+    _acelSub?.cancel();
   }
-
-  bool _mounted() => context.mounted;
-
-  // ---------------------- DETECCIÓN DE COLISIÓN ----------------------
 
   void _verificarColision() {
     final media = MediaQuery.of(context).size;
 
-    // Se amplía la zona de colisión para mejorar la detección.
-    final double effectiveWidth = media.height * 0.04;  // Ajustado
-    final double effectiveHeight = media.width * 0.05;  // Ajustado
-
     for (final coche in trafico.coches) {
-      // ✅ Verifica que coche["y"] no sea null y convierte a double si es necesario.
-      double rawY = coche["y"] ?? 0;
-      if (coche["y"] is int) rawY = (coche["y"] as int).toDouble();
+      final anchoCoche = media.width * 0.12;
+      final altoCoche = media.height * 0.10;//todo: aqui se modifica la altura del hitbox
+      final posXCoche = coche['x']! + media.width * 0.22;
+      final posYCoche = coche['y']!;
 
-      // ✅ Se ajusta la altura para una mejor alineación.
-      final double posXCoche = coche["x"] as double;
-      final double posYCoche = rawY + 10;  // Corrección en la altura
+      final colX = posXRatio * media.width < posXCoche + anchoCoche &&
+                   posXRatio * media.width + anchoCoche > posXCoche;
 
-      final double jugadorX = posXRatio * media.width;
-      final double jugadorY = posYRatio * media.height;
+      final colY = posYRatio * media.height < posYCoche + altoCoche &&
+                   posYRatio * media.height + altoCoche > posYCoche;
 
-      // Mensajes de depuración para verificar coordenadas en consola.
-      debugPrint('Jugador: ($jugadorX, $jugadorY) - Coche enemigo: ($posXCoche, $posYCoche)');
-
-      // ✅ Método basado en distancia Euclidiana para detección de colisión.
-      final double centroJugadorX = jugadorX + effectiveWidth / 2;
-      final double centroJugadorY = jugadorY + effectiveHeight / 2;
-      final double centroCocheX = posXCoche + effectiveWidth / 2;
-      final double centroCocheY = posYCoche + effectiveHeight / 2;
-
-      final double distancia = sqrt(
-        pow(centroJugadorX - centroCocheX, 2) + pow(centroJugadorY - centroCocheY, 2)
-      );
-
-      if (distancia < (effectiveWidth * 0.8)) { // Factor ajustado
+      if (colX && colY) {
         _onColision();
         break;
       }
+
+      trafico.setHitbox(Rect.fromLTWH(posXCoche, posYCoche, anchoCoche, altoCoche)); // Corrige la referencia a 'setHitbox'
     }
   }
 
   void _onColision() {
+    if (_colisionDetectada) return;
+    _colisionDetectada = true;
+
     trafico.dispose();
     _timer?.cancel();
     _tiempoJuego?.cancel();
     _movimientoTimer?.cancel();
-    
-    if (_mounted()) {
-      final juegoState = context.findAncestorStateOfType<JuegoScreenState>();
-      if (juegoState != null) {
-        // Se envían los tres parámetros: context, tiempoSobrevivido y la función para detener el juego.
-        ChoqueJuegoScreen.mostrar(context, tiempoSobrevivido, juegoState.detenerJuego);
-      } else {
-        debugPrint('❌ No se encontró el JuegoScreenState');
-      }
+    _acelSub?.cancel();
+
+    if (!_mounted()) return;
+
+    final juegoState = context.findAncestorStateOfType<JuegoScreenState>();
+    if (juegoState == null) {
+      debugPrint('❌ JuegoScreenState no encontrado');
+      return;
     }
+
+    ChoqueJuegoScreen.mostrar(
+      context,
+      tiempoSobrevivido,
+      juegoState.detenerJuego,
+    );
   }
+
+  bool _mounted() => context.mounted;
 }

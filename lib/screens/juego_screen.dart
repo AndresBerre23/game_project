@@ -14,41 +14,35 @@ class Constantes {
 
   static void inicializar(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    anchoPantalla  = size.width;
+    anchoPantalla = size.width;
     alturaPantalla = size.height;
   }
 }
 
 class JuegoScreen extends StatefulWidget {
   const JuegoScreen({super.key});
-  
+
   @override
   JuegoScreenState createState() => JuegoScreenState();
 }
 
 class JuegoScreenState extends State<JuegoScreen> {
-  /* ----------------- MODELO Y CONTROL DE ANIMACIÓN ----------------- */
   final MiJuego miJuego;
   late final AnimacionControl animControl;
 
-  /* ----------------- FLAGS DE ESTADO ----------------- */
-  bool imagenesOk    = false;
+  bool imagenesOk = false;
   bool juegoIniciado = false;
-  bool juegoDetenido = false; // ← congela todo
+  bool juegoDetenido = false;
 
-  /* ----------------- CONSTRUCTOR ----------------- */
   JuegoScreenState() : miJuego = MiJuego() {
-    animControl = AnimacionControl(miJuego); // misma instancia
+    animControl = AnimacionControl(miJuego);
   }
 
-  /* ------------- API pública para MargenCocheController ------------- */
   void detenerJuego() {
-    if (mounted) {
-      setState(() => juegoDetenido = true);
-    }
+    if (!mounted) return;
+    setState(() => juegoDetenido = true);
   }
 
-  /* ----------------- CICLO DE VIDA ----------------- */
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -74,9 +68,8 @@ class JuegoScreenState extends State<JuegoScreen> {
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        DialogoInicioGiro.mostrar(context, _arrancarJuego);
-      }
+      if (!mounted) return;
+      DialogoInicioGiro.mostrar(context, _arrancarJuego);
     });
   }
 
@@ -104,7 +97,6 @@ class JuegoScreenState extends State<JuegoScreen> {
     super.dispose();
   }
 
-  /* ----------------- UI ----------------- */
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -112,25 +104,20 @@ class JuegoScreenState extends State<JuegoScreen> {
           ? const CargaJuego()
           : Stack(
               children: [
-                /* Fondo y carretera SIEMPRE visibles (quedan congelados con juegoDetenido) */
                 FondoAnimado(
                   miJuego: miJuego,
-                  anchoPantalla:  Constantes.anchoPantalla,
+                  anchoPantalla: Constantes.anchoPantalla,
                   alturaPantalla: Constantes.alturaPantalla,
                 ),
                 CarreteraAnimada(
                   miJuego: miJuego,
-                  anchoPantalla:  Constantes.anchoPantalla,
+                  anchoPantalla: Constantes.anchoPantalla,
                   alturaPantalla: Constantes.alturaPantalla,
                 ),
-
-                /* HUD */
                 ContadorTiempo(
                   juegoIniciado: juegoIniciado,
-                  pausado:       juegoDetenido, // ← detiene el cronómetro
+                  pausado: juegoDetenido,
                 ),
-
-                /* Coche solo si el juego sigue activo */
                 if (juegoIniciado && !juegoDetenido)
                   Positioned(
                     bottom: Constantes.alturaPantalla * 0.10,

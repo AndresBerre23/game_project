@@ -1,82 +1,87 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:flutter/material.dart';
 
 class CochesTrafico {
-  // Usamos Map<String, dynamic> para almacenar coordenadas (double) y la ruta de imagen (String)
   List<Map<String, dynamic>> coches = [];
+  List<Rect> hitboxes = []; // Lista de hitboxes
   Random random = Random();
-  int spawnInterval = 4000; // milisegundos
+  int spawnInterval = 4000;
   int cochesPorSpawn = 1;
   int timeElapsed = 0;
   late Timer spawnTimer;
   late Timer movementTimer;
 
+  void setHitbox(Rect rect) {
+    hitboxes.add(rect);
+  }
+
   void actualizarMovimientoCoches() {
+    hitboxes.clear(); // Limpiar hitboxes antes de regenerarlas
+
     for (int i = coches.length - 1; i >= 0; i--) {
       coches[i]["y"] = (coches[i]["y"] ?? -100) + 3; // Mueve el coche hacia abajo
 
       if (coches[i]["y"] > 700) { // Elimina coches fuera de pantalla
         coches.removeAt(i);
+      } else {
+        _actualizarHitbox(coches[i]); // Hitbox dinámico
       }
     }
   }
 
-  void iniciarTrafico(Function actualizarEstado) {
+  void iniciarTrafico(Function actualizarEstado, BuildContext context) {
     spawnTimer = Timer.periodic(Duration(milliseconds: spawnInterval), (timer) {
       actualizarEstado(() {
+        final safeArea = MediaQuery.of(context).padding;
+        final screenWidth = MediaQuery.of(context).size.width - safeArea.left - safeArea.right;
+        final margenLateral = screenWidth * 0.10;
+        final zonaTraficoAncho = screenWidth * 0.60;
+        final numCarriles = 3;
+
         for (int i = 0; i < cochesPorSpawn; i++) {
-          double posX = random.nextInt(3) * 100.0 + 20;
-          // Se elige una imagen aleatoria entre trafico1.svg y trafico11.svg
+          int indiceCarril = random.nextInt(numCarriles);
+          double posX = margenLateral + (indiceCarril * (zonaTraficoAncho / numCarriles)) 
+                      - (zonaTraficoAncho / numCarriles / 2) 
+                      + (screenWidth * 0.01);
+
           String imagen = "assets/images/trafico/trafico${random.nextInt(11) + 1}.svg";
-          coches.add({"x": posX, "y": -100.0, "imagen": imagen});
+          double ancho = imagen.isNotEmpty ? 80.0 : 60.0; // Ancho dinámico
+          double alto = imagen.isNotEmpty ? 120.0 : 100.0; // Alto dinámico
+
+          coches.add({"x": posX, "y": -100.0, "imagen": imagen, "ancho": ancho, "alto": alto});
         }
       });
-
-      timeElapsed += spawnInterval;
-
-      if (timeElapsed >= 30000 && cochesPorSpawn == 1) {
-        cochesPorSpawn = 2;
-      }
-
-      if (timeElapsed >= 45000 && spawnInterval > 3000) {
-        spawnInterval = 3000;
-        reiniciarSpawnTimer(actualizarEstado);
-      }
-
-      if (timeElapsed >= 60000 && spawnInterval > 2000) {
-        spawnInterval -= 500;
-        reiniciarSpawnTimer(actualizarEstado);
-      }
     });
 
     movementTimer = Timer.periodic(Duration(milliseconds: 80), (timer) {
       actualizarEstado(() {
-        for (int i = coches.length - 1; i >= 0; i--) {
-          coches[i]["y"] = (coches[i]["y"] ?? -100) + 3;
-          if (coches[i]["y"] > 700) {
-            coches.removeAt(i);
-          }
-        }
+        actualizarMovimientoCoches();
       });
     });
   }
 
-  void reiniciarSpawnTimer(Function actualizarEstado) {
-    spawnTimer.cancel();
-    spawnTimer =
-        Timer.periodic(Duration(milliseconds: spawnInterval), (timer) {
-      actualizarEstado(() {
-        for (int i = 0; i < cochesPorSpawn; i++) {
-          double posX = random.nextInt(3) * 100.0 + 20;
-          String imagen = "assets/images/trafico/trafico${random.nextInt(11) + 1}.svg";
-          coches.add({"x": posX, "y": -100.0, "imagen": imagen});
-        }
-      });
-    });
+  void _actualizarHitbox(Map<String, dynamic> coche) {
+    final anchoCoche = coche["ancho"] ?? (coche["imagen"] != null ? 80.0 : 60.0);
+    final altoCoche = coche["alto"] ?? (coche["imagen"] != null ? 120.0 : 100.0);
+
+    final hitbox = Rect.fromLTWH(coche["x"], coche["y"], anchoCoche, altoCoche);
+    hitboxes.add(hitbox);
   }
 
+  void drawHitboxes(Canvas canvas) {
+    final paint = Paint()
+      ..color = Colors.blue.withOpacity(0.5)
+      ..style = PaintingStyle.fill;
+
+    for (final rect in hitboxes) {
+      canvas.drawRect(rect, paint);
+    }
+  }
+
+  // Método `dispose()` agregado para cancelar los Timers
   void dispose() {
-    spawnTimer.cancel();
-    movementTimer.cancel();
+    spawnTimer.cancel(); // Cancela el Timer de generación de tráfico si está activo
+    movementTimer.cancel(); // Cancela el Timer de movimiento si está activo
   }
 }
