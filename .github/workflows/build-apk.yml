@@ -13,10 +13,17 @@ jobs:
       - name: 🛠️ Clonar repositorio
         uses: actions/checkout@v3
 
-      - name: 📥 Instalar Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.20.0' # Updated to ensure Dart SDK >=3.7.2 is used
+      - name: 📥 Instalar Flutter manualmente
+        run: |
+          git clone https://github.com/flutter/flutter.git -b 3.20.0 stable
+          export PATH="$PATH:`pwd`/flutter/bin"
+          flutter doctor
+
+      - name: 🔎 Verificar instalación de Flutter
+        run: flutter --version
+
+      - name: 🧹 Limpiar caché de Flutter
+        run: flutter clean && flutter pub cache repair
 
       - name: 📦 Instalar dependencias
         run: flutter pub get
