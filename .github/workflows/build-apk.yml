@@ -3,39 +3,36 @@ name: Build APK
 on:
   push:
     tags:
-      - 'v*' # 🚀 Se ejecutará cuando crees un nuevo tag (ejemplo: v1.1.0)
+      - 'v*'  # Se ejecuta cuando haces push de un tag como v1.0.0
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 🛠️ Clonar repositorio
+      - name: 🛠️ Clonar el repositorio
         uses: actions/checkout@v3
 
-      - name: 📥 Configurar Flutter
+      - name: 🐦 Instalar Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.32.2'
-          channel: 'stable'
+          channel: stable
 
-      - name: 🔎 Verificar instalación de Flutter
+      - name: 🔍 Verificar Flutter
         run: flutter --version
 
-      - name: 🧹 Limpiar caché y proyecto
-        run: flutter clean && flutter pub cache repair
-
-      - name: 📦 Instalar dependencias
+      - name: 📦 Obtener dependencias
         run: flutter pub get
 
-      - name: 🚀 Compilar APK
-        run: flutter build apk --release
+      - name: 🚀 Compilar APK en modo release (verbose)
+        run: flutter build apk --release -v
 
-      - name: 📤 Subir APK como release
+      - name: 📤 Subir APK a GitHub Releases
         uses: ncipollo/release-action@v1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
           artifacts: build/app/outputs/flutter-apk/app-release.apk
+          token: ${{ secrets.GITHUB_TOKEN }}
           tag: ${{ github.ref_name }}
           name: "Versión ${{ github.ref_name }}"
-          body: "Nueva actualización disponible 🚀"
+          body: "Nueva versión disponible 🚀"
