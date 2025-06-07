@@ -1,0 +1,34 @@
+name: Build APK
+
+on:
+  push:
+    tags:
+      - 'v*' # 🚀 Se ejecutará cuando hagas un nuevo tag (ejemplo: v1.1.0)
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 🛠️ Clonar repositorio
+        uses: actions/checkout@v3
+
+      - name: 📥 Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.16.0' # Asegúrate de usar tu versión de Flutter
+
+      - name: 📦 Instalar dependencias
+        run: flutter pub get
+
+      - name: 🚀 Compilar APK
+        run: flutter build apk --release
+
+      - name: 📤 Subir APK como release
+        uses: ncipollo/release-action@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          artifacts: "build/app/outputs/flutter-apk/app-release.apk"
+          tag: ${{ github.ref_name }}
+          name: "Versión ${{ github.ref_name }}"
+          body: "Nueva actualización disponible 🚀"
