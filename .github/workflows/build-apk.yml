@@ -15,8 +15,10 @@ jobs:
 
       - name: 📥 Instalar Flutter manualmente
         run: |
-          git clone https://github.com/flutter/flutter.git -b 3.20.0 stable
-          export PATH="$PATH:`pwd`/flutter/bin"
+          git clone https://github.com/flutter/flutter.git
+          cd flutter
+          git checkout 3.20.0
+          export PATH="$PATH:`pwd`/bin"
           flutter doctor
 
       - name: 🔎 Verificar instalación de Flutter
