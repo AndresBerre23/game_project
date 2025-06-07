@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     tags:
-      - 'v*' # Se ejecutará cuando hagas un nuevo tag (ejemplo: v1.1.0)
+      - 'v*' # Se ejecutará cuando crees un tag, por ejemplo: v1.1.0
 
 jobs:
   build:
@@ -15,18 +15,22 @@ jobs:
 
       - name: 📥 Instalar Flutter manualmente
         run: |
-          # Clonamos el repositorio oficial de Flutter y forzamos la versión 3.20.0
+          # Clonar el repositorio oficial de Flutter
           git clone https://github.com/flutter/flutter.git
           cd flutter
+          # Forzar la versión 3.20.0
           git checkout 3.20.0
-          # Agregamos Flutter al PATH para que se reconozca en el runner
-          export PATH="$PATH:`pwd`/bin"
+          # Añadir Flutter al PATH para que esté disponible en todos los pasos
+          echo "$(pwd)/bin" >> $GITHUB_PATH
+          # Ejecutar flutter doctor para validar la instalación
           flutter doctor
+          # Pre-cargar dependencias necesarias (opcional, pero puede ayudar)
+          flutter precache
 
       - name: 🔎 Verificar instalación de Flutter
         run: flutter --version
 
-      - name: 🧹 Limpiar caché del proyecto Flutter
+      - name: 🧹 Limpiar proyecto
         run: flutter clean && flutter pub cache repair
 
       - name: 📦 Instalar dependencias
@@ -39,7 +43,7 @@ jobs:
         uses: ncipollo/release-action@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          artifacts: "build/app/outputs/flutter-apk/app-release.apk"
+          artifacts: build/app/outputs/flutter-apk/app-release.apk
           tag: ${{ github.ref_name }}
           name: "Versión ${{ github.ref_name }}"
           body: "Nueva actualización disponible 🚀"
