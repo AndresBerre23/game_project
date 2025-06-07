@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:game_project/widgets/dialogo_actualizacion.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import 'package:game_project/screens/juego_screen.dart';
-import 'package:game_project/widgets/style/neon_text.dart';
+import 'package:game_project/widgets/style/neon_text.dart';// 🔥 Importando el diálogo neón
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -9,12 +12,13 @@ class SplashScreen extends StatefulWidget {
   _SplashScreenState createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<Offset> _imageSlideAnimation;
   late Animation<Offset> _textSlideAnimation;
   late Animation<double> _pulseAnimation;
+  
+  final String versionActual = "1.1.0"; // 🚀 Cambia esto por la versión actual de la app
 
   @override
   void initState() {
@@ -41,56 +45,42 @@ class _SplashScreenState extends State<SplashScreen>
 
     _pulseAnimation = Tween<double>(
       begin: 1.0,
-      end: 1.2, // 🔥 Latido antes de desaparecer
+      end: 1.2,
     ).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
 
     Future.delayed(const Duration(seconds: 4), () {
-      _iniciarTransicion();
+      _verificarActualizacion(); // 🔥 Verifica actualización antes de avanzar
     });
   }
 
-  void _iniciarTransicion() {
-    setState(() {
-      _controller.reverse().then((_) => _verificarFecha());
-    });
-  }
+  Future<void> _verificarActualizacion() async {
+    final response = await http.get(
+      Uri.parse('https://raw.githubusercontent.com/AndresBerre23/game_project/main/version.json'),
+    );
 
-  void _verificarFecha() {
-    DateTime fechaActual = DateTime.now();
-    DateTime fechaLimite = DateTime(2025, 6, 9);
+    if (response.statusCode == 200) {
+      final datos = jsonDecode(response.body);
+      final nuevaVersion = datos['version'];
 
-    if (fechaActual.isBefore(fechaLimite)) {
-      Navigator.pushReplacement(
-        context,
-        PageRouteBuilder(
-          transitionDuration: const Duration(seconds: 1),
-          pageBuilder: (context, animation, secondaryAnimation) {
-            return ScaleTransition(
-              scale: _pulseAnimation, // 🔥 Hace un latido antes de cambiar
-              child: const JuegoScreen(),
-            );
-          },
-        ),
-      );
-    } else {
-      _mostrarDialogoActualizacion();
+      if (nuevaVersion != versionActual) { // 🚀 Si hay una nueva versión, bloquea avance
+        _mostrarDialogoActualizacion(datos['mensaje'], datos['url']);
+        return;
+      }
     }
+
+    _navegarAlJuego(); // ✅ Avanza si la versión es correcta
   }
 
-  void _mostrarDialogoActualizacion() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text("Actualización requerida"),
-          content: const Text(
-            "Hay una nueva actualización disponible. Contacta al desarrollador para obtener la última versión.",
-          ),
-        );
-      },
+  void _mostrarDialogoActualizacion(String mensaje, String url) {
+    DialogoActualizacion.mostrar(context, mensaje, url); // 🔥 Llamando al diálogo con efectos neón
+  }
+
+  void _navegarAlJuego() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const JuegoScreen()),
     );
   }
 
@@ -119,7 +109,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
           Center(
             child: ScaleTransition(
-              scale: _pulseAnimation, // 🔥 La pantalla hace un latido antes de desaparecer
+              scale: _pulseAnimation,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
