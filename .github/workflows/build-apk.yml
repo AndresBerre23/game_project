@@ -16,7 +16,7 @@ jobs:
       - name: 📥 Instalar Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.16.0' # Asegúrate de usar tu versión de Flutter
+          flutter-version: '3.20.0' # Updated to ensure Dart SDK >=3.7.2 is used
 
       - name: 📦 Instalar dependencias
         run: flutter pub get
