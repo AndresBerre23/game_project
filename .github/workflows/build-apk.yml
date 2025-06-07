@@ -28,8 +28,12 @@ jobs:
       - name: 📦 Instalar dependencias
         run: flutter pub get
 
-      - name: 🚀 Compilar APK (modo release con logs detallados)
-        run: flutter build apk --release -v
+      - name: ⚡**Fijar versión de Gradle compatible**
+        run: |
+          sed -i 's/gradleVersion = .*/gradleVersion = "8.0"/' android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: 🚀 Compilar APK en modo release
+        run: flutter build apk --release
 
       - name: 📂 Verificar existencia del APK antes de subirlo
         run: ls -lh build/app/outputs/flutter-apk/
@@ -41,4 +45,4 @@ jobs:
           artifacts: build/app/outputs/flutter-apk/app-release.apk
           tag: ${{ github.ref_name }}
           name: "Versión ${{ github.ref_name }}"
-          body: "Nueva versión disponible 🚀"
+          body: "Nueva actualización disponible 🚀"
