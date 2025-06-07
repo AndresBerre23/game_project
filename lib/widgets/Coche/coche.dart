@@ -13,8 +13,8 @@ class Coche extends StatelessWidget {
       top: posY,
       child: Image.asset(
         'assets/images/coche.png', // 🔹 Ruta de la imagen
-        width: 37,
-        height: 70,
+        width: 37 * 1.4, // 🔹 Aumentamos el ancho un 10%
+        height: 70 * 1.4, // 🔹 Aumentamos la altura un 10%
       ),
     );
   }

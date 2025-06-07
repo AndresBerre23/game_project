@@ -10,7 +10,7 @@ class CochesTrafico {
   int cochesPorSpawn = 1;
   int timeElapsed = 0;
   late Timer spawnTimer;
-  late Timer movementTimer;
+  Timer? movementTimer; // Ahora opcional para evitar errores de inicialización
 
   void setHitbox(Rect rect) {
     hitboxes.add(rect);
@@ -45,15 +45,19 @@ class CochesTrafico {
                       - (zonaTraficoAncho / numCarriles / 2) 
                       + (screenWidth * 0.01);
 
+          // Selecciona aleatoriamente una imagen
           String imagen = "assets/images/trafico/trafico${random.nextInt(11) + 1}.svg";
-          double ancho = imagen.isNotEmpty ? 80.0 : 60.0; // Ancho dinámico
-          double alto = imagen.isNotEmpty ? 120.0 : 100.0; // Alto dinámico
+
+          // Mantiene el ancho fijo pero ajusta la altura automáticamente
+          double ancho = screenWidth * 0.15 * 0.9; // Reduce el ancho un 10%
+          double alto = ancho * 1.2 * 0.9; // Reduce la altura un 10%, manteniendo la proporción
 
           coches.add({"x": posX, "y": -100.0, "imagen": imagen, "ancho": ancho, "alto": alto});
         }
       });
     });
 
+    // Aseguramos que movementTimer se inicializa correctamente
     movementTimer = Timer.periodic(Duration(milliseconds: 80), (timer) {
       actualizarEstado(() {
         actualizarMovimientoCoches();
@@ -79,9 +83,9 @@ class CochesTrafico {
     }
   }
 
-  // Método `dispose()` agregado para cancelar los Timers
+  // Método `dispose()` corregido para evitar el error de `LateInitializationError`
   void dispose() {
-    spawnTimer.cancel(); // Cancela el Timer de generación de tráfico si está activo
-    movementTimer.cancel(); // Cancela el Timer de movimiento si está activo
+    spawnTimer.cancel();
+    movementTimer?.cancel(); // Se usa `?.cancel()` para evitar errores si `movementTimer` no fue inicializado
   }
 }

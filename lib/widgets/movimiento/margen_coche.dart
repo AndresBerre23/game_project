@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart'; // Import para usar imágenes SVG
+import 'dart:math'; // Import para usar valores de rotación
 import 'package:game_project/services/margen_coche_controller.dart';
 import 'package:game_project/widgets/coche/coche.dart';
 import 'package:game_project/widgets/movimiento/boton_acelerar.dart';
@@ -19,7 +21,6 @@ class _MargenCocheState extends State<MargenCoche> {
   void initState() {
     super.initState();
     controller = MargenCocheController(context, setState);
-
     iniciarJuego();
   }
 
@@ -50,12 +51,21 @@ class _MargenCocheState extends State<MargenCoche> {
             child: Stack(
               children: [
                 if (juegoIniciado) ...controller.trafico.coches.map((coche) => Positioned(
-                      left: coche["x"]! + (anchoPantalla * 0.22),
-                      top: coche["y"],
-                      child: Container(
-                        width: anchoPantalla * 0.15, 
-                        height: alturaPantalla * 0.1, 
-                        color: Colors.red,
+                  left: coche["x"]! + (anchoPantalla * 0.132),
+                  top: coche["y"],
+                  child: coche["imagen"] != null
+                    ? Transform.rotate(
+                        angle: -pi / 2, // Rotación de 90 grados positivos
+                        child: SvgPicture.asset(
+                          coche["imagen"]!,
+                          width: coche["ancho"], // Mantiene el ancho del cuadro rojo
+                          height: coche["alto"], // Ajusta altura proporcionalmente
+                        ),
+                      )
+                    : Container(
+                        width: coche["ancho"], // Mantiene el ancho del cuadro rojo
+                        height: coche["alto"], // Ajusta altura proporcionalmente
+                        color: Colors.red, // Si no hay imagen, se muestra como cuadro rojo
                       ),
                 )),
                 if (juegoIniciado)

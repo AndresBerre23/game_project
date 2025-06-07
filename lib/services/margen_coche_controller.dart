@@ -34,7 +34,7 @@ class MargenCocheController {
       if (!_mounted() || _colisionDetectada) return;
       setState(() {
         final nuevoX = posXRatio - event.x * 0.002;
-        if (nuevoX >= 0.20 && nuevoX <= 0.75) posXRatio = nuevoX;
+        if (nuevoX >= 0.20 && nuevoX <= 0.7) posXRatio = nuevoX;
       });
     });
 
