@@ -13,10 +13,13 @@ jobs:
       - name: 🛠️ Clonar repositorio
         uses: actions/checkout@v3
 
-      - name: 📥 Instalar Flutter (canal estable)
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 'stable'
+      - name: 📥 Instalar Flutter manualmente
+        run: |
+          git clone https://github.com/flutter/flutter.git
+          cd flutter
+          git checkout 3.20.0
+          export PATH="$PATH:`pwd`/bin"
+          flutter doctor
 
       - name: 🔎 Verificar instalación de Flutter
         run: flutter --version
