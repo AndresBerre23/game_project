@@ -13,15 +13,11 @@ jobs:
       - name: 🛠️ Clonar repositorio
         uses: actions/checkout@v3
 
-      - name: 📥 Instalar Flutter manualmente (usar stable)
-        run: |
-          git clone https://github.com/flutter/flutter.git $HOME/flutter
-          cd $HOME/flutter
-          git fetch --all --tags
-          git checkout stable  # Usamos el canal estable
-          echo "$HOME/flutter/bin" >> $GITHUB_PATH
-          flutter doctor
-          flutter precache
+      - name: 📥 Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.2'
+          channel: 'stable'
 
       - name: 🔎 Verificar instalación de Flutter
         run: flutter --version
