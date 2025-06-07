@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     tags:
-      - 'v*' # 🚀 Se ejecutará cuando hagas un nuevo tag (ejemplo: v1.1.0)
+      - 'v*' # 🚀 Se ejecutará cuando crees un nuevo tag (ejemplo: v1.1.0)
 
 jobs:
   build:
@@ -13,12 +13,12 @@ jobs:
       - name: 🛠️ Clonar repositorio
         uses: actions/checkout@v3
 
-      - name: 📥 Instalar Flutter manualmente (canal estable)
+      - name: 📥 Instalar Flutter manualmente (usar stable)
         run: |
           git clone https://github.com/flutter/flutter.git $HOME/flutter
           cd $HOME/flutter
           git fetch --all --tags
-          git checkout stable  # Usar la última versión estable disponible
+          git checkout stable  # Usamos el canal estable
           echo "$HOME/flutter/bin" >> $GITHUB_PATH
           flutter doctor
           flutter precache
