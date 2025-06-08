@@ -12,7 +12,7 @@ class Coche extends StatelessWidget {
     return Positioned(
       left: posX,
       top: posY,
-      child: Image.asset(cocheImagen, width: 50, height: 100),
+      child: Image.asset(cocheImagen, width: 50*1.1, height: 100*1.1),
     );
   }
 }

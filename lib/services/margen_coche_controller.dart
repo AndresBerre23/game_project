@@ -71,28 +71,36 @@ class MargenCocheController {
   }
 
   void _verificarColision() {
-    final media = MediaQuery.of(context).size;
+  final media = MediaQuery.of(context).size;
 
-    for (final coche in trafico.coches) {
-      final anchoCoche = media.width * 0.12;
-      final altoCoche = media.height * 0.10;
-      final posXCoche = coche['x']! + media.width * 0.22;
-      final posYCoche = coche['y']!;
+  // 🔹 Tamaño dinámico del coche del usuario basado en la pantalla
+  final anchoUsuario = media.width * 0.12;
+  final altoUsuario = media.height * 0.10;
 
-      final colX = posXRatio * media.width < posXCoche + anchoCoche &&
-                   posXRatio * media.width + anchoCoche > posXCoche;
+  final hitboxUsuario = Rect.fromLTWH(
+    posXRatio * media.width, 
+    posYRatio * media.height, 
+    anchoUsuario, 
+    altoUsuario,
+  );
 
-      final colY = posYRatio * media.height < posYCoche + altoCoche &&
-                   posYRatio * media.height + altoCoche > posYCoche;
+  for (final coche in trafico.coches) {
+    final anchoCoche = media.width * 0.12;
+    final altoCoche = media.height * 0.10;
+    final posXCoche = coche['x']! + media.width * 0.22;
+    final posYCoche = coche['y']!;
 
-      if (colX && colY) {
-        _onColision();
-        break;
-      }
+    final hitboxCocheTrafico = Rect.fromLTWH(posXCoche, posYCoche, anchoCoche, altoCoche);
 
-      trafico.setHitbox(Rect.fromLTWH(posXCoche, posYCoche, anchoCoche, altoCoche));
+    // 🔹 Verificar si hay colisión con el coche del usuario
+    if (hitboxUsuario.overlaps(hitboxCocheTrafico)) {
+      _onColision();
+      break;
     }
+
+    trafico.setHitbox(hitboxCocheTrafico);
   }
+}
 
   void _onColision() {
     if (_colisionDetectada) return;
