@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart'; // Import para usar imágenes SVG
 import 'dart:math'; // Import para usar valores de rotación
-import 'package:game_project/services/margen_coche_controller.dart';
+import 'package:game_project/services/margen%20controller/margen_coche_controller.dart';
 import 'package:game_project/widgets/coche/coche.dart';
 import 'package:game_project/widgets/movimiento/boton_acelerar.dart';
 import 'package:game_project/widgets/movimiento/boton_frenar.dart';
@@ -22,7 +22,8 @@ class _MargenCocheState extends State<MargenCoche> {
   @override
   void initState() {
     super.initState();
-    controller = MargenCocheController(context, setState, widget.cocheSeleccionado); // 🔹 Pasar coche seleccionado
+    // Se pasa el coche seleccionado al controller
+    controller = MargenCocheController(context, setState, widget.cocheSeleccionado);
     iniciarJuego();
   }
 
@@ -52,25 +53,38 @@ class _MargenCocheState extends State<MargenCoche> {
           child: Center(
             child: Stack(
               children: [
-                if (juegoIniciado) ...controller.trafico.coches.map((coche) => Positioned(
-                  left: coche["x"]! + (anchoPantalla * 0.132),
-                  top: coche["y"],
-                  child: coche["imagen"] != null
-                    ? Transform.rotate(
-                        angle: -pi / 2, // 🔹 Rotación de 90 grados positivos
-                        child: SvgPicture.asset(
-                          coche["imagen"]!,
-                          width: coche["ancho"], // Mantiene el ancho del cuadro rojo
-                          height: coche["alto"], // Ajusta altura proporcionalmente
+                // Dibuja los coches de tráfico
+                if (juegoIniciado)
+                  ...controller.trafico.coches.map((coche) => Positioned(
+                        left: coche["x"]! + (anchoPantalla * 0.132),
+                        top: coche["y"],
+                        child: coche["imagen"] != null
+                            ? Transform.rotate(
+                                angle: -pi / 2, // 🔹 Rotación de 90 grados positivos
+                                child: SvgPicture.asset(
+                                  coche["imagen"]!,
+                                  width: coche["ancho"], // Mantiene el ancho del cuadro rojo
+                                  height: coche["alto"], // Ajusta altura proporcionalmente
+                                ),
+                              )
+                            : Container(
+                                width: coche["ancho"],
+                                height: coche["alto"],
+                                color: Colors.red,
+                              ),
+                      )),
+                // Dibuja las monedas que aparecen en el juego
+                if (juegoIniciado)
+                  ...controller.coins.map((coin) => Positioned(
+                        left: coin["x"],
+                        top: coin["y"],
+                        child: Image.asset(
+                          "assets/images/coin.png",
+                          width: coin["width"],
+                          height: coin["height"],
                         ),
-                      )
-                    : Container(
-                        width: coche["ancho"], // Mantiene el ancho del cuadro rojo
-                        height: coche["alto"], // Ajusta altura proporcionalmente
-                        color: Colors.red, // 🔹 Si no hay imagen, se muestra como cuadro rojo
-                      ),
-                )),
-                
+                      )),
+                // Dibuja el coche del usuario
                 if (juegoIniciado)
                   Coche(
                     posX: controller.posXRatio * anchoPantalla,
@@ -86,9 +100,15 @@ class _MargenCocheState extends State<MargenCoche> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              BotonFrenar(onPressStart: () => controller.iniciarMovimiento(false), onPressEnd: controller.detenerMovimiento),
-              SizedBox(width: 300),
-              BotonAcelerar(onPressStart: () => controller.iniciarMovimiento(true), onPressEnd: controller.detenerMovimiento),
+              BotonFrenar(
+                onPressStart: () => controller.iniciarMovimiento(false),
+                onPressEnd: controller.detenerMovimiento,
+              ),
+              const SizedBox(width: 300),
+              BotonAcelerar(
+                onPressStart: () => controller.iniciarMovimiento(true),
+                onPressEnd: controller.detenerMovimiento,
+              ),
             ],
           ),
       ],

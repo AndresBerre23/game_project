@@ -1,6 +1,7 @@
-import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
+import 'package:flame_audio/flame_audio.dart';
 import 'package:game_project/models/juego_modelo.dart';
+import 'package:game_project/widgets/coins/contador_coins.dart';
 import 'package:game_project/widgets/escena_juego/animacion_control.dart';
 import 'package:game_project/widgets/escena_juego/carga_juego.dart';
 import 'package:game_project/widgets/escena_juego/carretera_animada.dart';
@@ -8,6 +9,7 @@ import 'package:game_project/widgets/escena_juego/contador_tiempo.dart';
 import 'package:game_project/widgets/escena_juego/dialogo_inicio_juego.dart';
 import 'package:game_project/widgets/escena_juego/fondo_animado.dart';
 import 'package:game_project/widgets/movimiento/margen_coche.dart';
+import 'package:game_project/widgets/usuario/usuario.dart'; // 🔹 Importación corregida
 
 class Constantes {
   static late double anchoPantalla;
@@ -21,7 +23,7 @@ class Constantes {
 }
 
 class JuegoScreen extends StatefulWidget {
-  final String cocheSeleccionado; // 🔹 Recibe el coche elegido
+  final String cocheSeleccionado;
 
   const JuegoScreen({super.key, required this.cocheSeleccionado});
 
@@ -36,21 +38,27 @@ class JuegoScreenState extends State<JuegoScreen> {
   bool imagenesOk = false;
   bool juegoIniciado = false;
   bool juegoDetenido = false;
-  // ignore: prefer_typing_uninitialized_variables
-  var corriendoPlayer;
-  // ignore: prefer_typing_uninitialized_variables
-  var fondoCarreraPlayer;
+  int coinCount = 0; // 🔹 Contador de monedas local del juego
 
   JuegoScreenState() : miJuego = MiJuego() {
-     FlameAudio.bgm.play('corriendo.mp3');
-
+    FlameAudio.bgm.play('corriendo.mp3');
     animControl = AnimacionControl(miJuego);
+  }
+
+  void incrementCoins(int amount) {
+    setState(() {
+      coinCount += amount;
+    });
   }
 
   void detenerJuego() {
     if (!mounted) return;
     FlameAudio.bgm.stop();
     FlameAudio.play('choque.mp3');
+
+    // 🔹 Sumar las monedas obtenidas en esta partida al total del usuario
+    Usuario.sumarMonedas(coinCount);
+
     setState(() => juegoDetenido = true);
   }
 
@@ -64,10 +72,7 @@ class JuegoScreenState extends State<JuegoScreen> {
   void _precache() async {
     await precacheImage(AssetImage(miJuego.fondoActual), context);
     await precacheImage(AssetImage(miJuego.carreteraActual), context);
-    await precacheImage(
-      AssetImage(widget.cocheSeleccionado),
-      context,
-    ); // 🔹 Precarga la imagen del coche
+    await precacheImage(AssetImage(widget.cocheSeleccionado), context);
 
     if (!mounted) return;
     setState(() => imagenesOk = true);
@@ -117,34 +122,34 @@ class JuegoScreenState extends State<JuegoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body:
-          !imagenesOk
-              ? const CargaJuego()
-              : Stack(
-                children: [
-                  FondoAnimado(
-                    miJuego: miJuego,
-                    anchoPantalla: Constantes.anchoPantalla,
-                    alturaPantalla: Constantes.alturaPantalla,
-                  ),
-                  CarreteraAnimada(
-                    miJuego: miJuego,
-                    anchoPantalla: Constantes.anchoPantalla,
-                    alturaPantalla: Constantes.alturaPantalla,
-                  ),
-                  ContadorTiempo(
-                    juegoIniciado: juegoIniciado,
-                    pausado: juegoDetenido,
-                  ),
-                  if (juegoIniciado && !juegoDetenido)
-                    Positioned(
-                      bottom: Constantes.alturaPantalla * 0.10,
-                      child: MargenCoche(
-                        cocheSeleccionado: widget.cocheSeleccionado,
-                      ), // 🔹 Usa el coche elegido
+      body: !imagenesOk
+          ? const CargaJuego()
+          : Stack(
+              children: [
+                FondoAnimado(
+                  miJuego: miJuego,
+                  anchoPantalla: Constantes.anchoPantalla,
+                  alturaPantalla: Constantes.alturaPantalla,
+                ),
+                CarreteraAnimada(
+                  miJuego: miJuego,
+                  anchoPantalla: Constantes.anchoPantalla,
+                  alturaPantalla: Constantes.alturaPantalla,
+                ),
+                ContadorTiempo(
+                  juegoIniciado: juegoIniciado,
+                  pausado: juegoDetenido,
+                ),
+                const ContadorCoins(), // 🔹 Se muestra a la izquierda sin parámetro
+                if (juegoIniciado && !juegoDetenido)
+                  Positioned(
+                    bottom: Constantes.alturaPantalla * 0.10,
+                    child: MargenCoche(
+                      cocheSeleccionado: widget.cocheSeleccionado,
                     ),
-                ],
-              ),
+                  ),
+              ],
+            ),
     );
   }
 }

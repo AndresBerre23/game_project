@@ -2,9 +2,11 @@ import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:game_project/screens/splash_screen.dart';
 import 'package:game_project/screens/juego_screen.dart';
+import 'package:game_project/widgets/coche/coches_skins.dart';
 import 'package:game_project/widgets/style/neon_text.dart';
 import 'package:game_project/widgets/style/componentes_neon.dart';
-import 'package:game_project/widgets/style/gradiente_animado.dart'; // Llamamos al gradiente animado
+import 'package:game_project/widgets/style/gradiente_animado.dart';
+import 'package:game_project/widgets/usuario/usuario.dart';
 
 class MenuSeleccionScreen extends StatefulWidget {
   const MenuSeleccionScreen({super.key});
@@ -14,23 +16,15 @@ class MenuSeleccionScreen extends StatefulWidget {
 }
 
 class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTickerProviderStateMixin {
-  final List<String> coches = [
-    'assets/images/coches/ferrari.png',
-    'assets/images/coches/kia_sportage.png',
-    'assets/images/coches/lambo_neon.png',
-    'assets/images/coches/mazda.png',
-  ];
-
   int cocheSeleccionado = 0;
   late AnimationController _controller;
   late Animation<double> _pulseAnimation;
-  late Animation<double> _arrowAnimation;
+  List<Map<String, dynamic>> cochesOrdenados = [];
+  int monedasUsuario = 0;
 
   @override
   void initState() {
     super.initState();
-
-    
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 1),
@@ -40,18 +34,55 @@ class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTi
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
 
-    _arrowAnimation = Tween<double>(begin: 1.0, end: 1.3).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _cargarDatosUsuario();
+  }
+
+  void _cargarDatosUsuario() async {
+    await Usuario.cargarDatos();
+    _ordenarCoches();
+    setState(() {
+      monedasUsuario = Usuario.monedasAcumuladas;
+    });
+  }
+
+  void _ordenarCoches() {
+    List<Map<String, dynamic>> comprados = [];
+    List<Map<String, dynamic>> noComprados = [];
+
+    for (var coche in CochesSkins.coches) {
+      if (CochesSkins.cocheComprado(coche["imagen"])) {
+        comprados.add(coche);
+      } else {
+        noComprados.add(coche);
+      }
+    }
+
+    noComprados.sort((a, b) => a["precio"].compareTo(b["precio"]));
+    cochesOrdenados = [...comprados, ...noComprados];
+  }
+
+  void _comprarCoche() async {
+    final cocheActual = cochesOrdenados[cocheSeleccionado];
+    bool comprado = await Usuario.comprarCoche(cocheActual["imagen"], cocheActual["precio"]);
+
+    if (comprado) {
+      _cargarDatosUsuario();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("¡Has comprado el coche! 🚗💨")),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("No tienes suficientes monedas 😢")),
+      );
+    }
   }
 
   void _cambiarCoche(bool siguiente) {
     setState(() {
       cocheSeleccionado = siguiente
-          ? (cocheSeleccionado + 1) % coches.length
-          : (cocheSeleccionado - 1 + coches.length) % coches.length;
-          FlameAudio.play('next.mp3', volume: 0.8);
-
+          ? (cocheSeleccionado + 1) % cochesOrdenados.length
+          : (cocheSeleccionado - 1 + cochesOrdenados.length) % cochesOrdenados.length;
+      FlameAudio.play('next.mp3', volume: 0.8);
     });
   }
 
@@ -62,7 +93,7 @@ class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTi
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => JuegoScreen(cocheSeleccionado: coches[cocheSeleccionado]),
+        builder: (context) => JuegoScreen(cocheSeleccionado: cochesOrdenados[cocheSeleccionado]["imagen"]),
       ),
     );
   }
@@ -77,6 +108,13 @@ class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTi
   Widget build(BuildContext context) {
     final double anchoPantalla = MediaQuery.of(context).size.width;
     final double alturaPantalla = MediaQuery.of(context).size.height;
+
+    final cocheActual = cochesOrdenados.isNotEmpty
+        ? cochesOrdenados[cocheSeleccionado]
+        : {"imagen": 'assets/images/coches/predeterminado.png', "precio": 0};
+
+    final bool comprado = CochesSkins.cocheComprado(cocheActual["imagen"]);
+    final bool puedeComprar = monedasUsuario >= cocheActual["precio"];
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -102,7 +140,7 @@ class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTi
       ),
       body: Stack(
         children: [
-          const Positioned.fill(child: GradienteAnimado()), // Aquí llamamos al fondo animado
+          const Positioned.fill(child: GradienteAnimado()),
           SafeArea(
             child: GestureDetector(
               onHorizontalDragEnd: (details) {
@@ -113,66 +151,116 @@ class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTi
                 }
               },
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      AnimatedBuilder(
-                        animation: _arrowAnimation,
-                        builder: (context, child) {
-                          return Transform.scale(
-                            scale: _arrowAnimation.value,
-                            child: IconButton(
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: alturaPantalla * 0.015),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        NeonText(
+                          text: "Dinero: ",
+                          fontSize: anchoPantalla * 0.06,
+                          textColor: Colors.yellowAccent,
+                          glowColor: Colors.yellowAccent,
+                        ),
+                        Image.asset(
+                          "assets/images/coin.png",
+                          width: anchoPantalla * 0.05,
+                          height: anchoPantalla * 0.05,
+                        ),
+                        NeonText(
+                          text: "$monedasUsuario",
+                          fontSize: anchoPantalla * 0.06,
+                          textColor: Colors.yellowAccent,
+                          glowColor: Colors.yellowAccent,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton(
                               icon: Icon(Icons.arrow_left, size: anchoPantalla * 0.14, color: Colors.cyanAccent),
                               onPressed: () => _cambiarCoche(false),
                             ),
-                          );
-                        },
-                      ),
-                      Expanded(
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            AnimatedBuilder(
-                              animation: _pulseAnimation,
-                              builder: (context, child) {
-                                return Transform.scale(
-                                  scale: _pulseAnimation.value,
-                                  child: Image.asset(
-                                    coches[cocheSeleccionado],
-                                    width: anchoPantalla * 0.5,
-                                    height: alturaPantalla * 0.35,
-                                    fit: BoxFit.contain,
+                            Column(
+                              children: [
+                                AnimatedBuilder(
+                                  animation: _pulseAnimation,
+                                  builder: (context, child) {
+                                    return Transform.scale(
+                                      scale: _pulseAnimation.value,
+                                      child: Image.asset(
+                                        cocheActual["imagen"],
+                                        width: anchoPantalla * 0.5,
+                                        height: alturaPantalla * 0.35,
+                                      ),
+                                    );
+                                  },
+                                ),
+                                SizedBox(height: alturaPantalla * 0.025),
+                                if (!comprado)
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      NeonText(
+                                        text: "Precio:",
+                                        fontSize: anchoPantalla * 0.06,
+                                        textColor: Colors.yellowAccent,
+                                        glowColor: Colors.yellowAccent,
+                                      ),
+                                      Image.asset(
+                                        "assets/images/coin.png",
+                                        width: anchoPantalla * 0.05,
+                                        height: anchoPantalla * 0.05,
+                                      ),
+                                      NeonText(
+                                        text: "${cocheActual["precio"]}",
+                                        fontSize: anchoPantalla * 0.06,
+                                        textColor: Colors.yellowAccent,
+                                        glowColor: Colors.yellowAccent,
+                                      ),
+                                    ],
                                   ),
-                                );
-                              },
+                              ],
                             ),
-                          ],
-                        ),
-                      ),
-                      AnimatedBuilder(
-                        animation: _arrowAnimation,
-                        builder: (context, child) {
-                          return Transform.scale(
-                            scale: _arrowAnimation.value,
-                            child: IconButton(
+                            IconButton(
                               icon: Icon(Icons.arrow_right, size: anchoPantalla * 0.14, color: Colors.cyanAccent),
                               onPressed: () => _cambiarCoche(true),
                             ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 30),
-                  const SizedBox(height: 30),
-                  NeonButtonFull(
-                    text: "Continuar",
-                    fontSize: anchoPantalla * 0.06,
-                    startColor: const Color.fromARGB(255, 0, 255, 251),
-                    endColor: const Color.fromARGB(255, 85, 0, 255),
-                    onPressed: _seleccionarCoche,
+                          ],
+                        ),
+                        SizedBox(height: alturaPantalla * 0.05),
+                        if (comprado)
+                          NeonButtonFull(
+                            text: "Continuar",
+                            fontSize: anchoPantalla * 0.06,
+                            startColor: Colors.cyanAccent,
+                            endColor: Colors.blueAccent,
+                            onPressed: _seleccionarCoche,
+                          )
+                        else if (puedeComprar)
+                          NeonButtonFull(
+                            text: "Comprar",
+                            fontSize: anchoPantalla * 0.06,
+                            startColor: Colors.greenAccent,
+                            endColor: Colors.lightGreen,
+                            onPressed: _comprarCoche,
+                          )
+                        else
+                          NeonText(
+                            text: "Dinero insuficiente",
+                            fontSize: anchoPantalla * 0.06,
+                            textColor: Colors.redAccent,
+                            glowColor: Colors.redAccent,
+                          ),
+                      ],
+                    ),
                   ),
                 ],
               ),
