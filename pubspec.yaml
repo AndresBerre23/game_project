@@ -10,6 +10,7 @@ environment:
 
 dependencies:
   cupertino_icons: ^1.0.8
+  flame_audio: ^2.11.6
   flutter:
     sdk: flutter
   flutter_launcher_icons: ^0.14.3
@@ -36,5 +37,6 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/audio/
     - assets/images/trafico/
     - assets/images/coches/

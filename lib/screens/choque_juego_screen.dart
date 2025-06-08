@@ -1,3 +1,4 @@
+import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:game_project/screens/juego_screen.dart';
 import 'package:game_project/screens/splash_screen.dart'; // 🔥 Importamos el Menú Principal
@@ -6,7 +7,7 @@ import 'package:game_project/widgets/style/componentes_neon.dart';
 import 'package:game_project/widgets/style/gradiente_animado.dart'; 
 
 class ChoqueJuegoScreen {
-  static void mostrar(
+  static void mostrar(    
     BuildContext context,
     int tiempoSobrevivido,
     VoidCallback detenerJuego,
@@ -15,6 +16,8 @@ class ChoqueJuegoScreen {
     final colorNeon = Theme.of(context).primaryColor;
 
     detenerJuego(); // 🔹 Pausa fondo/carretera
+
+    FlameAudio.play('gameover.mp3');
 
     showDialog(
       context: context,
@@ -63,6 +66,7 @@ class ChoqueJuegoScreen {
                                 startColor: const Color.fromARGB(255, 35, 186, 1),
                                 endColor: Colors.orange, 
                                 onPressed: () {
+                                  FlameAudio.play('selected.mp3');
                                   Navigator.pushAndRemoveUntil(
                                     context,
                                     MaterialPageRoute(
@@ -79,6 +83,7 @@ class ChoqueJuegoScreen {
                                 startColor: const Color.fromARGB(255, 201, 1, 1), 
                                 endColor: Colors.purple, 
                                 onPressed: () {
+                                  FlameAudio.play('selected.mp3');
                                   Navigator.pushAndRemoveUntil(
                                     context,
                                     MaterialPageRoute(

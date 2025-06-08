@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:game_project/screens/menu_seleccion_screen.dart';
 import 'package:game_project/widgets/style/neon_text.dart';
-import 'package:game_project/widgets/style/gradiente_animado.dart'; // Nuevo archivo
+import 'package:flame_audio/flame_audio.dart';
+import 'package:game_project/widgets/style/gradiente_animado.dart'; 
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -19,6 +20,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
+
+    // Reproducir música de fondo
+    FlameAudio.bgm.play('MusicaFondo.mp3', volume: 1);
 
     _controller = AnimationController(
       vsync: this,

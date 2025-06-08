@@ -1,3 +1,4 @@
+import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:game_project/widgets/style/componentes_neon.dart';
 import 'package:game_project/widgets/style/neon_text.dart';
@@ -50,6 +51,7 @@ class DialogoInicioGiro {
                             startColor: const Color.fromARGB(255, 0, 208, 0), // 🔥 Color inicial del borde neon
                             endColor: const Color.fromARGB(255, 155, 152, 1), // ⚡ Color final del borde neon
                             onPressed: () {
+                              FlameAudio.play('selected.mp3');
                               Navigator.pop(context);
                               onClose(); // 🔥 Inicia el juego después de cerrar el diálogo
                             },

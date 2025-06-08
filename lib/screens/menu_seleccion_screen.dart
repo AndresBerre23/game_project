@@ -1,3 +1,4 @@
+import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:game_project/screens/splash_screen.dart';
 import 'package:game_project/screens/juego_screen.dart';
@@ -29,6 +30,7 @@ class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTi
   void initState() {
     super.initState();
 
+    
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 1),
@@ -48,10 +50,15 @@ class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTi
       cocheSeleccionado = siguiente
           ? (cocheSeleccionado + 1) % coches.length
           : (cocheSeleccionado - 1 + coches.length) % coches.length;
+          FlameAudio.play('next.mp3', volume: 0.8);
+
     });
   }
 
   void _seleccionarCoche() {
+    FlameAudio.bgm.stop();
+    FlameAudio.play('selected.mp3');
+    FlameAudio.play('enciende.mp3');
     Navigator.push(
       context,
       MaterialPageRoute(
