@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:game_project/widgets/dialogo_actualizacion.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:game_project/screens/juego_screen.dart';
 import 'package:game_project/widgets/style/neon_text.dart';
-import 'package:pub_semver/pub_semver.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -13,13 +9,12 @@ class SplashScreen extends StatefulWidget {
   _SplashScreenState createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<Offset> _imageSlideAnimation;
   late Animation<Offset> _textSlideAnimation;
   late Animation<double> _pulseAnimation;
-
-  final String versionActual = "1.1.0"; // 👈 Asegúrate de mantener esto actualizado
 
   @override
   void initState() {
@@ -46,48 +41,56 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     _pulseAnimation = Tween<double>(
       begin: 1.0,
-      end: 1.2,
+      end: 1.2, // 🔥 Latido antes de desaparecer
     ).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
 
     Future.delayed(const Duration(seconds: 4), () {
-      _verificarActualizacion();
+      _iniciarTransicion();
     });
   }
 
-  Future<void> _verificarActualizacion() async {
-    try {
-      final response = await http.get(
-        Uri.parse('https://raw.githubusercontent.com/AndresBerre23/game_project/main/version.json'),
+  void _iniciarTransicion() {
+    setState(() {
+      _controller.reverse().then((_) => _verificarFecha());
+    });
+  }
+
+  void _verificarFecha() {
+    DateTime fechaActual = DateTime.now();
+    DateTime fechaLimite = DateTime(2025, 6, 9);
+
+    if (fechaActual.isBefore(fechaLimite)) {
+      Navigator.pushReplacement(
+        context,
+        PageRouteBuilder(
+          transitionDuration: const Duration(seconds: 1),
+          pageBuilder: (context, animation, secondaryAnimation) {
+            return ScaleTransition(
+              scale: _pulseAnimation, // 🔥 Hace un latido antes de cambiar
+              child: const JuegoScreen(),
+            );
+          },
+        ),
       );
-
-      if (response.statusCode == 200) {
-        final datos = jsonDecode(response.body);
-        final nuevaVersion = Version.parse(datos['version']);
-        final actual = Version.parse(versionActual);
-
-        if (actual < nuevaVersion) {
-          _mostrarDialogoActualizacion(datos['mensaje'], datos['url']);
-          return;
-        }
-      }
-    } catch (e) {
-      debugPrint("❌ Error verificando versión: $e");
-      // Puedes mostrar un SnackBar si deseas notificar al usuario
+    } else {
+      _mostrarDialogoActualizacion();
     }
-
-    _navegarAlJuego(); // ✅ Continuar si no hay actualización pendiente
   }
 
-  void _mostrarDialogoActualizacion(String mensaje, String url) {
-    DialogoActualizacion.mostrar(context, mensaje, url);
-  }
-
-  void _navegarAlJuego() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const JuegoScreen()),
+  void _mostrarDialogoActualizacion() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Actualización requerida"),
+          content: const Text(
+            "Hay una nueva actualización disponible. Contacta al desarrollador para obtener la última versión.",
+          ),
+        );
+      },
     );
   }
 
@@ -116,7 +119,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           ),
           Center(
             child: ScaleTransition(
-              scale: _pulseAnimation,
+              scale: _pulseAnimation, // 🔥 La pantalla hace un latido antes de desaparecer
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
