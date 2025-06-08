@@ -3,7 +3,8 @@ import 'package:game_project/widgets/dialogo_actualizacion.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:game_project/screens/juego_screen.dart';
-import 'package:game_project/widgets/style/neon_text.dart';// 🔥 Importando el diálogo neón
+import 'package:game_project/widgets/style/neon_text.dart';
+import 'package:pub_semver/pub_semver.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,8 +18,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   late Animation<Offset> _imageSlideAnimation;
   late Animation<Offset> _textSlideAnimation;
   late Animation<double> _pulseAnimation;
-  
-  final String versionActual = "1.1.0"; // 🚀 Cambia esto por la versión actual de la app
+
+  final String versionActual = "1.1.0"; // 👈 Asegúrate de mantener esto actualizado
 
   @override
   void initState() {
@@ -51,30 +52,36 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     );
 
     Future.delayed(const Duration(seconds: 4), () {
-      _verificarActualizacion(); // 🔥 Verifica actualización antes de avanzar
+      _verificarActualizacion();
     });
   }
 
   Future<void> _verificarActualizacion() async {
-    final response = await http.get(
-      Uri.parse('https://raw.githubusercontent.com/AndresBerre23/game_project/main/version.json'),
-    );
+    try {
+      final response = await http.get(
+        Uri.parse('https://raw.githubusercontent.com/AndresBerre23/game_project/main/version.json'),
+      );
 
-    if (response.statusCode == 200) {
-      final datos = jsonDecode(response.body);
-      final nuevaVersion = datos['version'];
+      if (response.statusCode == 200) {
+        final datos = jsonDecode(response.body);
+        final nuevaVersion = Version.parse(datos['version']);
+        final actual = Version.parse(versionActual);
 
-      if (nuevaVersion != versionActual) { // 🚀 Si hay una nueva versión, bloquea avance
-        _mostrarDialogoActualizacion(datos['mensaje'], datos['url']);
-        return;
+        if (actual < nuevaVersion) {
+          _mostrarDialogoActualizacion(datos['mensaje'], datos['url']);
+          return;
+        }
       }
+    } catch (e) {
+      debugPrint("❌ Error verificando versión: $e");
+      // Puedes mostrar un SnackBar si deseas notificar al usuario
     }
 
-    _navegarAlJuego(); // ✅ Avanza si la versión es correcta
+    _navegarAlJuego(); // ✅ Continuar si no hay actualización pendiente
   }
 
   void _mostrarDialogoActualizacion(String mensaje, String url) {
-    DialogoActualizacion.mostrar(context, mensaje, url); // 🔥 Llamando al diálogo con efectos neón
+    DialogoActualizacion.mostrar(context, mensaje, url);
   }
 
   void _navegarAlJuego() {

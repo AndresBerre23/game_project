@@ -8,7 +8,6 @@ version: 1.0.0+1
 environment:
   sdk: '>=3.7.2 <4.0.0'
 
-
 dependencies:
   cupertino_icons: ^1.0.8
   flutter:
@@ -18,6 +17,7 @@ dependencies:
   flutter_svg: ^2.1.0
   google_fonts: ^6.2.1
   http: ^1.4.0
+  pub_semver: ^2.2.0
   sensors_plus: ^6.1.1
   url_launcher: ^6.3.1
 
