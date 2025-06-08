@@ -20,7 +20,9 @@ class Constantes {
 }
 
 class JuegoScreen extends StatefulWidget {
-  const JuegoScreen({super.key});
+  final String cocheSeleccionado; // 🔹 Recibe el coche elegido
+
+  const JuegoScreen({super.key, required this.cocheSeleccionado});
 
   @override
   JuegoScreenState createState() => JuegoScreenState();
@@ -53,6 +55,7 @@ class JuegoScreenState extends State<JuegoScreen> {
   void _precache() async {
     await precacheImage(AssetImage(miJuego.fondoActual), context);
     await precacheImage(AssetImage(miJuego.carreteraActual), context);
+    await precacheImage(AssetImage(widget.cocheSeleccionado), context); // 🔹 Precarga la imagen del coche
 
     if (!mounted) return;
     setState(() => imagenesOk = true);
@@ -121,7 +124,7 @@ class JuegoScreenState extends State<JuegoScreen> {
                 if (juegoIniciado && !juegoDetenido)
                   Positioned(
                     bottom: Constantes.alturaPantalla * 0.10,
-                    child: const MargenCoche(),
+                    child: MargenCoche(cocheSeleccionado: widget.cocheSeleccionado), // 🔹 Usa el coche elegido
                   ),
               ],
             ),

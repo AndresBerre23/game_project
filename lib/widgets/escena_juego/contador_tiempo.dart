@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:game_project/widgets/style/neon_text.dart';
+import 'package:game_project/widgets/style/gradiente_animado.dart'; // 🔥 Importamos el fondo animado
 
 class ContadorTiempo extends StatefulWidget {
   const ContadorTiempo({
@@ -17,8 +18,7 @@ class ContadorTiempo extends StatefulWidget {
   _ContadorTiempoState createState() => _ContadorTiempoState();
 }
 
-class _ContadorTiempoState extends State<ContadorTiempo>
-    with SingleTickerProviderStateMixin {
+class _ContadorTiempoState extends State<ContadorTiempo> with SingleTickerProviderStateMixin {
   int _segundos = 0;
   Timer? _timer;
   late AnimationController _controller;
@@ -87,21 +87,21 @@ class _ContadorTiempoState extends State<ContadorTiempo>
                   startColor: startColor,
                   endColor: endColor,
                 ),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: NeonText(
-                    text: widget.juegoIniciado ? _fmt() : '00:00',
-                    fontSize: 24, // Tamaño del texto
-                    textColor: Colors.white, // Color del texto
-                    glowColor:
-                        const Color.fromARGB(255, 30, 255, 0), // Puedes cambiarlo a cualquier color de neón
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12), // Recorta el fondo dentro del borde
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(child: GradienteAnimado()), // 🔥 Fondo animado dentro del contador
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        child: NeonText(
+                          text: widget.juegoIniciado ? _fmt() : '00:00',
+                          fontSize: 24, // Tamaño del texto
+                          textColor: Colors.white, // Color del texto
+                          glowColor: const Color.fromARGB(255, 30, 255, 0), // Efecto neón verde
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -126,20 +126,19 @@ class _NeonBorderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Paint paint =
-        Paint()
-          ..shader = SweepGradient(
-            startAngle: 0,
-            endAngle: 2 * pi,
-            colors: [startColor, endColor, startColor],
-            stops: [
-              (progress + 0.0) % 1.0,
-              (progress + 0.5) % 1.0,
-              (progress + 1.0) % 1.0,
-            ],
-          ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3;
+    final Paint paint = Paint()
+      ..shader = SweepGradient(
+        startAngle: 0,
+        endAngle: 2 * pi,
+        colors: [startColor, endColor, startColor],
+        stops: [
+          (progress + 0.0) % 1.0,
+          (progress + 0.5) % 1.0,
+          (progress + 1.0) % 1.0,
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
 
     final RRect rRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(1.5, 1.5, size.width - 3, size.height - 3),

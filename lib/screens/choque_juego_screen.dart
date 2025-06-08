@@ -1,66 +1,102 @@
 import 'package:flutter/material.dart';
 import 'package:game_project/screens/juego_screen.dart';
-import 'package:game_project/widgets/style/neon_text.dart'; // 🔥 Importando el efecto de texto neón
-import 'package:game_project/widgets/style/componentes_neon.dart'; // 🔥 Botón con bordes neón
+import 'package:game_project/screens/splash_screen.dart'; // 🔥 Importamos el Menú Principal
+import 'package:game_project/widgets/style/neon_text.dart'; 
+import 'package:game_project/widgets/style/componentes_neon.dart'; 
+import 'package:game_project/widgets/style/gradiente_animado.dart'; 
 
 class ChoqueJuegoScreen {
   static void mostrar(
     BuildContext context,
     int tiempoSobrevivido,
     VoidCallback detenerJuego,
+    String cocheSeleccionado,
   ) {
     final colorNeon = Theme.of(context).primaryColor;
 
-    detenerJuego(); // pausa fondo/carretera
+    detenerJuego(); // 🔹 Pausa fondo/carretera
 
     showDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.8),
       builder: (context) {
         return WillPopScope(
-          onWillPop: () async => false, // Evita cerrar con el botón atrás
+          onWillPop: () async => false, // 🔹 Evita cerrar con el botón atrás
           child: AlertDialog(
-            backgroundColor: Colors.black,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
               side: BorderSide(color: colorNeon, width: 4), // 🔥 Borde neón animado
             ),
-            title: NeonText(
-              text: '🚗 ¡Perdiste! 🚧',
-              fontSize: 30,
-              textColor: const Color.fromARGB(255, 255, 255, 255),
-              glowColor: Colors.redAccent, // 🔥 Efecto de brillo rojo
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                NeonText(
-                  text: 'Tiempo: $tiempoSobrevivido s',
-                  fontSize: 24,
-                  textColor: Colors.white,
-                  glowColor: colorNeon, // 💡 Brillo acorde al tema
-                ),
-                const SizedBox(height: 15),
-                _AnimatedExplosionIcon(colorNeon: Colors.redAccent), // 🔥 Ícono de choque animado
-              ],
-            ),
-            actions: [
-              Center(
-                child: NeonButtonBorder(
-                  text: 'Volver a jugar',
-                  fontSize: 20,
-                  startColor: Colors.red, // Color inicial del borde neón
-                  endColor: Colors.orange, // ⚡ Transición del color neón
-                  onPressed: () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(builder: (_) => const JuegoScreen()),
-                      (route) => false,
-                    );
-                  },
-                ),
+            contentPadding: EdgeInsets.zero, // Evita espacios internos en el fondo
+            content: ClipRRect(
+              borderRadius: BorderRadius.circular(15), // Recorta el fondo dentro del borde
+              child: Stack(
+                children: [
+                  const Positioned.fill(child: GradienteAnimado()), // 🔥 Fondo animado integrado
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        NeonText(
+                          text: '🚗 ¡Perdiste! 🚧',
+                          fontSize: 30,
+                          textColor: Colors.white,
+                          glowColor: Colors.redAccent, 
+                        ),
+                        const SizedBox(height: 10),
+                        NeonText(
+                          text: 'Tiempo: $tiempoSobrevivido s',
+                          fontSize: 24,
+                          textColor: Colors.white,
+                          glowColor: colorNeon, 
+                        ),
+                        const SizedBox(height: 15),
+                        _AnimatedExplosionIcon(colorNeon: Colors.redAccent), 
+                        const SizedBox(height: 20),
+                        Center(
+                          child: Column(
+                            children: [
+                              NeonButtonBorder(
+                                text: 'Volver a jugar',
+                                fontSize: 20,
+                                startColor: const Color.fromARGB(255, 35, 186, 1),
+                                endColor: Colors.orange, 
+                                onPressed: () {
+                                  Navigator.pushAndRemoveUntil(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => JuegoScreen(cocheSeleccionado: cocheSeleccionado), 
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 10), // Espaciado entre botones
+                              NeonButtonBorder(
+                                text: 'Menú Principal',
+                                fontSize: 20,
+                                startColor: const Color.fromARGB(255, 201, 1, 1), 
+                                endColor: Colors.purple, 
+                                onPressed: () {
+                                  Navigator.pushAndRemoveUntil(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const SplashScreen(), // 🔥 Vuelve al menú principal
+                                    ),
+                                    (route) => false,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
@@ -68,7 +104,7 @@ class ChoqueJuegoScreen {
   }
 }
 
-// Ícono animado de choque con efecto neón
+// 🔹 Ícono animado de choque con efecto neón
 class _AnimatedExplosionIcon extends StatefulWidget {
   final Color colorNeon;
   const _AnimatedExplosionIcon({required this.colorNeon});
@@ -77,8 +113,7 @@ class _AnimatedExplosionIcon extends StatefulWidget {
   _AnimatedExplosionIconState createState() => _AnimatedExplosionIconState();
 }
 
-class _AnimatedExplosionIconState extends State<_AnimatedExplosionIcon>
-    with SingleTickerProviderStateMixin {
+class _AnimatedExplosionIconState extends State<_AnimatedExplosionIcon> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override

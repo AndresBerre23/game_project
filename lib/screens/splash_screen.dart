@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:game_project/screens/juego_screen.dart';
+import 'package:game_project/screens/menu_seleccion_screen.dart';
 import 'package:game_project/widgets/style/neon_text.dart';
+import 'package:game_project/widgets/style/gradiente_animado.dart'; // Nuevo archivo
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -9,8 +10,7 @@ class SplashScreen extends StatefulWidget {
   _SplashScreenState createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<Offset> _imageSlideAnimation;
   late Animation<Offset> _textSlideAnimation;
@@ -41,7 +41,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     _pulseAnimation = Tween<double>(
       begin: 1.0,
-      end: 1.2, // 🔥 Latido antes de desaparecer
+      end: 1.2,
     ).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
@@ -64,34 +64,11 @@ class _SplashScreenState extends State<SplashScreen>
     if (fechaActual.isBefore(fechaLimite)) {
       Navigator.pushReplacement(
         context,
-        PageRouteBuilder(
-          transitionDuration: const Duration(seconds: 1),
-          pageBuilder: (context, animation, secondaryAnimation) {
-            return ScaleTransition(
-              scale: _pulseAnimation, // 🔥 Hace un latido antes de cambiar
-              child: const JuegoScreen(),
-            );
-          },
+        MaterialPageRoute(
+          builder: (context) => const MenuSeleccionScreen(),
         ),
       );
-    } else {
-      _mostrarDialogoActualizacion();
     }
-  }
-
-  void _mostrarDialogoActualizacion() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text("Actualización requerida"),
-          content: const Text(
-            "Hay una nueva actualización disponible. Contacta al desarrollador para obtener la última versión.",
-          ),
-        );
-      },
-    );
   }
 
   @override
@@ -106,20 +83,10 @@ class _SplashScreenState extends State<SplashScreen>
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.deepPurple, Colors.black],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-            ),
-          ),
+          Positioned.fill(child: const GradienteAnimado()), // Aquí usamos el nuevo widget
           Center(
             child: ScaleTransition(
-              scale: _pulseAnimation, // 🔥 La pantalla hace un latido antes de desaparecer
+              scale: _pulseAnimation,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

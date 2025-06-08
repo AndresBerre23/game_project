@@ -6,8 +6,6 @@ import 'package:game_project/widgets/coche/coches_trafico.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 class MargenCocheController {
-  MargenCocheController(this.context, this.setState);
-
   final BuildContext context;
   final void Function(VoidCallback fn) setState;
   final CochesTrafico trafico = CochesTrafico();
@@ -21,6 +19,10 @@ class MargenCocheController {
   double posXRatio = 0.5;
   double posYRatio = 0.5;
   bool _colisionDetectada = false;
+
+  final String cocheSeleccionado; // 🔹 Nuevo parámetro
+
+  MargenCocheController(this.context, this.setState, this.cocheSeleccionado); // 🔹 Agregar coche seleccionado
 
   void iniciarJuego() {
     trafico.iniciarTrafico(setState, context); // Se envía 'context' para cálculos correctos
@@ -73,7 +75,7 @@ class MargenCocheController {
 
     for (final coche in trafico.coches) {
       final anchoCoche = media.width * 0.12;
-      final altoCoche = media.height * 0.10;//todo: aqui se modifica la altura del hitbox
+      final altoCoche = media.height * 0.10;
       final posXCoche = coche['x']! + media.width * 0.22;
       final posYCoche = coche['y']!;
 
@@ -88,7 +90,7 @@ class MargenCocheController {
         break;
       }
 
-      trafico.setHitbox(Rect.fromLTWH(posXCoche, posYCoche, anchoCoche, altoCoche)); // Corrige la referencia a 'setHitbox'
+      trafico.setHitbox(Rect.fromLTWH(posXCoche, posYCoche, anchoCoche, altoCoche));
     }
   }
 
@@ -110,10 +112,12 @@ class MargenCocheController {
       return;
     }
 
+    // 🔹 Ahora pasamos el coche seleccionado a ChoqueJuegoScreen
     ChoqueJuegoScreen.mostrar(
       context,
       tiempoSobrevivido,
       juegoState.detenerJuego,
+      cocheSeleccionado, // 🔹 Pasar el coche actual
     );
   }
 

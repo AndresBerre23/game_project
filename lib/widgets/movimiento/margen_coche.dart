@@ -7,7 +7,9 @@ import 'package:game_project/widgets/movimiento/boton_acelerar.dart';
 import 'package:game_project/widgets/movimiento/boton_frenar.dart';
 
 class MargenCoche extends StatefulWidget {
-  const MargenCoche({super.key});
+  final String cocheSeleccionado; // 🔹 Recibe la imagen del coche seleccionado
+
+  const MargenCoche({super.key, required this.cocheSeleccionado});
 
   @override
   _MargenCocheState createState() => _MargenCocheState();
@@ -20,7 +22,7 @@ class _MargenCocheState extends State<MargenCoche> {
   @override
   void initState() {
     super.initState();
-    controller = MargenCocheController(context, setState);
+    controller = MargenCocheController(context, setState, widget.cocheSeleccionado); // 🔹 Pasar coche seleccionado
     iniciarJuego();
   }
 
@@ -55,7 +57,7 @@ class _MargenCocheState extends State<MargenCoche> {
                   top: coche["y"],
                   child: coche["imagen"] != null
                     ? Transform.rotate(
-                        angle: -pi / 2, // Rotación de 90 grados positivos
+                        angle: -pi / 2, // 🔹 Rotación de 90 grados positivos
                         child: SvgPicture.asset(
                           coche["imagen"]!,
                           width: coche["ancho"], // Mantiene el ancho del cuadro rojo
@@ -65,11 +67,16 @@ class _MargenCocheState extends State<MargenCoche> {
                     : Container(
                         width: coche["ancho"], // Mantiene el ancho del cuadro rojo
                         height: coche["alto"], // Ajusta altura proporcionalmente
-                        color: Colors.red, // Si no hay imagen, se muestra como cuadro rojo
+                        color: Colors.red, // 🔹 Si no hay imagen, se muestra como cuadro rojo
                       ),
                 )),
+                
                 if (juegoIniciado)
-                  Coche(posX: controller.posXRatio * anchoPantalla, posY: controller.posYRatio * alturaPantalla),
+                  Coche(
+                    posX: controller.posXRatio * anchoPantalla,
+                    posY: controller.posYRatio * alturaPantalla,
+                    cocheImagen: widget.cocheSeleccionado, // 🔹 Usa el coche seleccionado
+                  ),
               ],
             ),
           ),

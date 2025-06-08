@@ -1,54 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:game_project/widgets/style/componentes_neon.dart';
-import 'package:game_project/widgets/style/neon_text.dart'; // 🔥 Importando los componentes neon
+import 'package:game_project/widgets/style/neon_text.dart';
+import 'package:game_project/widgets/style/gradiente_animado.dart'; // 🔥 Importamos el fondo animado
 
 class DialogoInicioGiro {
   static void mostrar(BuildContext context, VoidCallback onClose) {
     showDialog(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.8),
+      barrierColor: const Color.fromARGB(132, 0, 0, 0).withOpacity(0.8),
       barrierDismissible: false, // 👈 evita cerrar tocando fuera
       builder: (context) {
         return WillPopScope(
           onWillPop: () async => false, // 👈 evita cerrar con botón atrás
           child: AlertDialog(
-            backgroundColor: Colors.black,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
               side: const BorderSide(color: Color.fromARGB(255, 139, 24, 255), width: 4), // 🔥 Borde neon animado
             ),
-            title: NeonText(
-              text: "¡Bienvenido!",
-              fontSize: 24,
-              textColor: const Color.fromARGB(255, 255, 255, 255),
-              glowColor: Colors.cyanAccent,
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  "Dirige el coche inclinando tu teléfono.\nEvita los obstáculos y llega lo más lejos posible.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 16),
-                ),
-                const SizedBox(height: 15),
-                _AnimatedPhoneIcon(colorNeon: Colors.cyanAccent), // 🔥 Ícono con efecto neon
-              ],
-            ),
-            actions: [
-              Center(
-                child: NeonButtonBorder(
-                  text: "¡Empezar!",
-                  fontSize: 20,
-                  startColor: const Color.fromARGB(255, 0, 208, 0), // 🔥 Color inicial del borde neon
-                  endColor: Color.fromARGB(255, 155, 152, 1), // ⚡ Color final del borde neon
-                  onPressed: () {
-                    Navigator.pop(context);
-                    onClose(); // 🔥 Inicia el juego después de cerrar el diálogo
-                  },
-                ),
+            contentPadding: EdgeInsets.zero, // Evita espacios internos en el fondo
+            content: ClipRRect(
+              borderRadius: BorderRadius.circular(15), // Recorta el fondo dentro del borde
+              child: Stack(
+                children: [
+                  const Positioned.fill(child: GradienteAnimado()), // 🔥 Fondo animado integrado
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        NeonText(
+                          text: "¡Bienvenido!",
+                          fontSize: 24,
+                          textColor: Colors.white,
+                          glowColor: Colors.cyanAccent,
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          "Dirige el coche inclinando tu teléfono.\nEvita los obstáculos y llega lo más lejos posible.",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.white, fontSize: 16),
+                        ),
+                        const SizedBox(height: 15),
+                        _AnimatedPhoneIcon(colorNeon: Colors.cyanAccent), // 🔥 Ícono con efecto neon
+                        const SizedBox(height: 20),
+                        Center(
+                          child: NeonButtonBorder(
+                            text: "¡Empezar!",
+                            fontSize: 20,
+                            startColor: const Color.fromARGB(255, 0, 208, 0), // 🔥 Color inicial del borde neon
+                            endColor: const Color.fromARGB(255, 155, 152, 1), // ⚡ Color final del borde neon
+                            onPressed: () {
+                              Navigator.pop(context);
+                              onClose(); // 🔥 Inicia el juego después de cerrar el diálogo
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
@@ -56,7 +68,7 @@ class DialogoInicioGiro {
   }
 }
 
-// Ícono animado con color neón
+// Ícono animado con efecto neón
 class _AnimatedPhoneIcon extends StatefulWidget {
   final Color colorNeon;
   const _AnimatedPhoneIcon({required this.colorNeon});
@@ -65,8 +77,7 @@ class _AnimatedPhoneIcon extends StatefulWidget {
   _AnimatedPhoneIconState createState() => _AnimatedPhoneIconState();
 }
 
-class _AnimatedPhoneIconState extends State<_AnimatedPhoneIcon>
-    with SingleTickerProviderStateMixin {
+class _AnimatedPhoneIconState extends State<_AnimatedPhoneIcon> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
