@@ -1,7 +1,6 @@
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:game_project/models/juego_modelo.dart';
-import 'package:game_project/widgets/coins/contador_coins.dart';
 import 'package:game_project/widgets/escena_juego/animacion_control.dart';
 import 'package:game_project/widgets/escena_juego/carga_juego.dart';
 import 'package:game_project/widgets/escena_juego/carretera_animada.dart';
@@ -133,7 +132,7 @@ class JuegoScreenState extends State<JuegoScreen> {
                   juegoIniciado: juegoIniciado,
                   pausado: juegoDetenido,
                 ),
-                const ContadorMonedas(),
+                // const ContadorMonedas(),
                 if (juegoIniciado && !juegoDetenido)
                   Positioned(
                     bottom: Constantes.alturaPantalla * 0.10,

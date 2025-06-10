@@ -19,6 +19,9 @@ class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTi
     'assets/images/coches/kia_sportage.png',
     'assets/images/coches/lambo_neon.png',
     'assets/images/coches/mazda.png',
+    'assets/images/coches/alto.png',
+    'assets/images/coches/lambo.png',
+    'assets/images/coches/predeterminado.png',
   ];
 
   int cocheSeleccionado = 0;

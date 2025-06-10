@@ -17,10 +17,10 @@ class _GradienteAnimadoState extends State<GradienteAnimado>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 3), // Animación rápida
+      duration: const Duration(seconds: 2), // Más rápido para cambio más visible
     )..repeat(reverse: true);
 
-    _animation = Tween<double>(begin: -2.5, end: 2.5).animate( // Mayor amplitud de movimiento
+    _animation = Tween<double>(begin: -3.5, end: 3.5).animate( // Mayor amplitud
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
@@ -39,8 +39,14 @@ class _GradienteAnimadoState extends State<GradienteAnimado>
         return Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Colors.deepPurple, Colors.indigo, Colors.deepPurple], // Más énfasis en púrpura
-              stops: [0.3, 0.7, 1.0], // Define cómo se mezclan los colores
+              colors: [
+                Colors.deepPurple,
+                const Color.fromARGB(255, 77, 0, 220),
+                Colors.indigo,
+                const Color.fromARGB(255, 3, 158, 219),
+                Colors.deepPurple,
+              ], // Más colores y contraste
+              stops: [0.0, 0.25, 0.5, 0.75, 1.0], // Distribución más uniforme
               begin: Alignment(_animation.value, -1.0),
               end: Alignment(-_animation.value, 1.0),
             ),
