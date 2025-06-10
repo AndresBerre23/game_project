@@ -57,22 +57,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   void _iniciarTransicion() {
     setState(() {
-      _controller.reverse().then((_) => _verificarFecha());
+      _controller.reverse().then((_) {
+        // Navega directamente sin verificar fecha
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const MenuSeleccionScreen(),
+          ),
+        );
+      });
     });
-  }
-
-  void _verificarFecha() {
-    DateTime fechaActual = DateTime.now();
-    DateTime fechaLimite = DateTime(2025, 6, 9);
-
-    if (fechaActual.isBefore(fechaLimite)) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const MenuSeleccionScreen(),
-        ),
-      );
-    }
   }
 
   @override
