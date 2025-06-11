@@ -2,28 +2,35 @@ import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:game_project/widgets/style/componentes_neon.dart';
 import 'package:game_project/widgets/style/neon_text.dart';
-import 'package:game_project/widgets/style/gradiente_animado.dart'; // 🔥 Importamos el fondo animado
-
+import 'package:game_project/widgets/style/gradiente_animado.dart'; 
 class DialogoInicioGiro {
   static void mostrar(BuildContext context, VoidCallback onClose) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double fontSize = screenWidth * 0.04;  
+
     showDialog(
       context: context,
       barrierColor: const Color.fromARGB(132, 0, 0, 0).withOpacity(0.8),
-      barrierDismissible: false, // 👈 evita cerrar tocando fuera
+      barrierDismissible: false,  
       builder: (context) {
         return WillPopScope(
-          onWillPop: () async => false, // 👈 evita cerrar con botón atrás
+          onWillPop: () async => false, 
           child: AlertDialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
-              side: const BorderSide(color: Color.fromARGB(255, 139, 24, 255), width: 4), // 🔥 Borde neon animado
+              side: const BorderSide(
+                color: Color.fromARGB(255, 139, 24, 255),
+                width: 4,
+              ),  
             ),
-            contentPadding: EdgeInsets.zero, // Evita espacios internos en el fondo
+            contentPadding: EdgeInsets.zero,  
             content: ClipRRect(
-              borderRadius: BorderRadius.circular(15), // Recorta el fondo dentro del borde
+              borderRadius: BorderRadius.circular(15), 
               child: Stack(
                 children: [
-                  const Positioned.fill(child: GradienteAnimado()), // 🔥 Fondo animado integrado
+                  const Positioned.fill(
+                    child: GradienteAnimado(),
+                  ),  
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
@@ -31,29 +38,90 @@ class DialogoInicioGiro {
                       children: [
                         NeonText(
                           text: "¡Bienvenido!",
-                          fontSize: 24,
+                          fontSize: fontSize * 1.4,
                           textColor: Colors.white,
                           glowColor: Colors.cyanAccent,
                         ),
                         const SizedBox(height: 10),
-                        const Text(
-                          "Dirige el coche inclinando tu teléfono.\nEvita los obstáculos y llega lo más lejos posible.",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.white, fontSize: 16),
+                        Column(
+                          children: [
+                            Text(
+                              "Dirige el coche inclinando tu teléfono.",
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: fontSize,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 10),
+                        _AnimatedPhoneIcon(
+                          colorNeon: Colors.cyanAccent,
+                        ), 
+
+                        const SizedBox(height: 10),
+                        Column(
+                          children: [
+                            Text(
+                              "Llega lo más lejos posible y gana",
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: fontSize,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "100",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: fontSize*1.2,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Image.asset(
+                              "assets/images/coin.png",
+                              width: fontSize*1.2,  
+                              height: fontSize*1.2,
+                            ),
+                            Text(
+                              "/min",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: fontSize*1.2,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 15),
-                        _AnimatedPhoneIcon(colorNeon: Colors.cyanAccent), // 🔥 Ícono con efecto neon
-                        const SizedBox(height: 20),
                         Center(
                           child: NeonButtonBorder(
                             text: "¡Empezar!",
-                            fontSize: 20,
-                            startColor: const Color.fromARGB(255, 0, 208, 0), // 🔥 Color inicial del borde neon
-                            endColor: const Color.fromARGB(255, 155, 152, 1), // ⚡ Color final del borde neon
+                            fontSize: fontSize * 1.5,
+                            startColor: const Color.fromARGB(
+                              255,
+                              0,
+                              208,
+                              0,
+                            ),  
+                            endColor: const Color.fromARGB(
+                              255,
+                              155,
+                              152,
+                              1,
+                            ),  
                             onPressed: () {
                               FlameAudio.play('selected.mp3');
                               Navigator.pop(context);
-                              onClose(); // 🔥 Inicia el juego después de cerrar el diálogo
+                              onClose();  
                             },
                           ),
                         ),
@@ -70,7 +138,7 @@ class DialogoInicioGiro {
   }
 }
 
-// Ícono animado con efecto neón
+ 
 class _AnimatedPhoneIcon extends StatefulWidget {
   final Color colorNeon;
   const _AnimatedPhoneIcon({required this.colorNeon});
@@ -79,7 +147,8 @@ class _AnimatedPhoneIcon extends StatefulWidget {
   _AnimatedPhoneIconState createState() => _AnimatedPhoneIconState();
 }
 
-class _AnimatedPhoneIconState extends State<_AnimatedPhoneIcon> with SingleTickerProviderStateMixin {
+class _AnimatedPhoneIconState extends State<_AnimatedPhoneIcon>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -106,11 +175,7 @@ class _AnimatedPhoneIconState extends State<_AnimatedPhoneIcon> with SingleTicke
       builder: (context, child) {
         return Transform.rotate(
           angle: _controller.value,
-          child: Icon(
-            Icons.phone_android,
-            size: 50,
-            color: widget.colorNeon,
-          ),
+          child: Icon(Icons.phone_android, size: 50, color: widget.colorNeon),
         );
       },
     );

@@ -19,7 +19,6 @@ class ChoqueJuegoScreen {
     detenerJuego();
     FlameAudio.play('gameover.mp3');
 
-    // 🔥 Cargar usuario y calcular monedas obtenidas
     Usuario usuario = await Usuario.cargarDatos();
     int monedasPorTiempo = (tiempoSobrevivido ~/ 60) * 100;
     int totalMonedas = usuario.monedas + monedasPorTiempo;
@@ -50,29 +49,32 @@ class ChoqueJuegoScreen {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         NeonText(
-                          text: '🚗 ¡Perdiste! 🚧',
-                          fontSize: fontSizeAdaptado(context) * 1.2, // 🔹 Ajuste dinámico del título
+                          text: '🚧 ¡Perdiste! 🚧',
+                          fontSize: fontSizeAdaptado(context) * 1.6,
                           textColor: Colors.white,
                           glowColor: Colors.redAccent,
                         ),
                         const SizedBox(height: 10),
                         NeonText(
                           text: 'Tiempo: $tiempoSobrevivido s',
-                          fontSize: fontSizeAdaptado(context),
+                          fontSize: fontSizeAdaptado(context) * 1.2,
                           textColor: Colors.white,
                           glowColor: colorNeon,
                         ),
                         const SizedBox(height: 10),
 
-                        // 🔹 Monedas obtenidas con imagen
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.asset('assets/images/coin.png', width: 40, height: 40),
+                            Image.asset(
+                              'assets/images/coin.png',
+                              width: 40,
+                              height: 40,
+                            ),
                             const SizedBox(width: 10),
                             NeonText(
-                              text: 'Monedas obtenidas: $monedasPorTiempo',
-                              fontSize: fontSizeAdaptado(context),
+                              text: 'Obtenidas: $monedasPorTiempo',
+                              fontSize: fontSizeAdaptado(context) * 1.3,
                               textColor: Colors.white,
                               glowColor: Colors.yellowAccent,
                             ),
@@ -80,40 +82,49 @@ class ChoqueJuegoScreen {
                         ),
                         const SizedBox(height: 10),
 
-                        // 🔹 Total de monedas con imagen
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.asset('assets/images/coin.png', width: 40, height: 40),
+                            Image.asset(
+                              'assets/images/coin.png',
+                              width: 40,
+                              height: 40,
+                            ),
                             const SizedBox(width: 10),
                             NeonText(
-                              text: 'Total de monedas: $totalMonedas',
-                              fontSize: fontSizeAdaptado(context),
+                              text: 'Total: $totalMonedas',
+                              fontSize: fontSizeAdaptado(context) * 1.3,
                               textColor: Colors.white,
-                              glowColor: Colors.greenAccent,
+                              glowColor: const Color.fromARGB(255, 68, 255, 0),
                             ),
                           ],
                         ),
                         const SizedBox(height: 15),
-
-                        _AnimatedExplosionIcon(colorNeon: Colors.redAccent),
                         const SizedBox(height: 20),
 
-                        // 🔹 Botones originales restaurados
                         Center(
                           child: Column(
                             children: [
                               NeonButtonBorder(
                                 text: 'Volver a jugar',
-                                fontSize: fontSizeAdaptado(context) * 0.8, // 🔹 Ajuste dinámico
-                                startColor: const Color.fromARGB(255, 35, 186, 1),
+                                fontSize: fontSizeAdaptado(context) * 0.8,
+                                startColor: const Color.fromARGB(
+                                  255,
+                                  35,
+                                  186,
+                                  1,
+                                ),
                                 endColor: Colors.orange,
                                 onPressed: () {
                                   FlameAudio.play('selected.mp3');
                                   Navigator.pushAndRemoveUntil(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => JuegoScreen(cocheSeleccionado: cocheSeleccionado),
+                                      builder:
+                                          (_) => JuegoScreen(
+                                            cocheSeleccionado:
+                                                cocheSeleccionado,
+                                          ),
                                     ),
                                     (route) => false,
                                   );
@@ -122,8 +133,13 @@ class ChoqueJuegoScreen {
                               const SizedBox(height: 10),
                               NeonButtonBorder(
                                 text: 'Menú Principal',
-                                fontSize: fontSizeAdaptado(context) * 0.8, // 🔹 Ajuste dinámico
-                                startColor: const Color.fromARGB(255, 201, 1, 1),
+                                fontSize: fontSizeAdaptado(context) * 0.8,
+                                startColor: const Color.fromARGB(
+                                  255,
+                                  201,
+                                  1,
+                                  1,
+                                ),
                                 endColor: Colors.purple,
                                 onPressed: () {
                                   FlameAudio.play('selected.mp3');
@@ -152,54 +168,6 @@ class ChoqueJuegoScreen {
   }
 }
 
-// 🔹 Función para ajustar tamaño de fuente según la pantalla
 double fontSizeAdaptado(BuildContext context) {
-  return MediaQuery.of(context).size.width * 0.038; // 🔹 Ajuste dinámico basado en el ancho de pantalla
-}
-
-// 🔹 Ícono animado de choque con efecto neón
-class _AnimatedExplosionIcon extends StatefulWidget {
-  final Color colorNeon;
-  const _AnimatedExplosionIcon({required this.colorNeon});
-
-  @override
-  _AnimatedExplosionIconState createState() => _AnimatedExplosionIconState();
-}
-
-class _AnimatedExplosionIconState extends State<_AnimatedExplosionIcon> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 1),
-      lowerBound: -0.1,
-      upperBound: 0.1,
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Transform.scale(
-          scale: 1 + _controller.value,
-          child: Icon(
-            Icons.warning_amber_rounded,
-            size: 50,
-            color: widget.colorNeon,
-          ),
-        );
-      },
-    );
-  }
+  return MediaQuery.of(context).size.width * 0.038;
 }
