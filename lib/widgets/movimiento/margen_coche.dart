@@ -87,7 +87,7 @@ class _MargenCocheState extends State<MargenCoche> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               BotonFrenar(onPressStart: () => controller.iniciarMovimiento(false), onPressEnd: controller.detenerMovimiento),
-              SizedBox(width: 300),
+              SizedBox(width: anchoPantalla*0.65),
               BotonAcelerar(onPressStart: () => controller.iniciarMovimiento(true), onPressEnd: controller.detenerMovimiento),
             ],
           ),

@@ -154,7 +154,7 @@ class ChoqueJuegoScreen {
 
 // 🔹 Función para ajustar tamaño de fuente según la pantalla
 double fontSizeAdaptado(BuildContext context) {
-  return MediaQuery.of(context).size.width * 0.05; // 🔹 Ajuste dinámico basado en el ancho de pantalla
+  return MediaQuery.of(context).size.width * 0.038; // 🔹 Ajuste dinámico basado en el ancho de pantalla
 }
 
 // 🔹 Ícono animado de choque con efecto neón

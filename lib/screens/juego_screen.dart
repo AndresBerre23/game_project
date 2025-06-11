@@ -36,11 +36,13 @@ class JuegoScreenState extends State<JuegoScreen> {
   bool imagenesOk = false;
   bool juegoIniciado = false;
   bool juegoDetenido = false;
+  // ignore: prefer_typing_uninitialized_variables
   var corriendoPlayer;
+  // ignore: prefer_typing_uninitialized_variables
   var fondoCarreraPlayer;
 
   JuegoScreenState() : miJuego = MiJuego() {
-    FlameAudio.bgm.play('corriendo.mp3');
+    FlameAudio.bgm.play('corriendo.mp3');//corriendo
     animControl = AnimacionControl(miJuego);
   }
 
