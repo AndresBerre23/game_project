@@ -15,6 +15,7 @@ class MenuSeleccionScreen extends StatefulWidget {
 
 class _MenuSeleccionScreenState extends State<MenuSeleccionScreen> with SingleTickerProviderStateMixin {
   final List<String> coches = [
+    'assets/images/coches/SuSuqui.png',
     'assets/images/coches/ferrari.png',
     'assets/images/coches/kia_sportage.png',
     'assets/images/coches/lambo_neon.png',
