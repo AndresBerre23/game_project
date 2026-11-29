@@ -1,27 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:game_project/screens/splash_screen.dart';
 
-void main() {
+import 'screens/splash_screen.dart';
+import 'tema.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]).then((_) {
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    runApp(const MyApp());
-  });
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  runApp(const NitronApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class NitronApp extends StatelessWidget {
+  const NitronApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
+      title: 'NiTRON',
       debugShowCheckedModeBanner: false,
-      home: SplashScreen(),
+      theme: temaNitron,
+      home: const SplashScreen(),
     );
   }
 }
+
+/// Transición con fundido para todas las pantallas.
+Route<T> rutaFundido<T>(Widget pantalla) => PageRouteBuilder<T>(
+      pageBuilder: (_, __, ___) => pantalla,
+      transitionDuration: const Duration(milliseconds: 350),
+      transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+    );

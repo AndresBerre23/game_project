@@ -1,0 +1,138 @@
+import 'dart:ui';
+
+/// Colores de cada escenario.
+class Paleta {
+  const Paleta({
+    required this.nombre,
+    required this.cielo1,
+    required this.cielo2,
+    required this.cielo3,
+    required this.sol1,
+    required this.sol2,
+    required this.suelo1,
+    required this.suelo2,
+    required this.rejilla,
+    required this.asfalto1,
+    required this.asfalto2,
+    required this.borde1,
+    required this.borde2,
+    required this.linea,
+    required this.montana,
+    required this.montanaBorde,
+    required this.niebla,
+    this.lluvia = false,
+    this.tunel = false,
+  });
+
+  final String nombre;
+  final Color cielo1, cielo2, cielo3, sol1, sol2;
+  final Color suelo1, suelo2, rejilla, asfalto1, asfalto2, borde1, borde2, linea;
+  final Color montana, montanaBorde, niebla;
+  final bool lluvia, tunel;
+
+  static Paleta lerp(Paleta a, Paleta b, double t) {
+    Color c(Color x, Color y) => Color.lerp(x, y, t)!;
+    return Paleta(
+      nombre: t < .5 ? a.nombre : b.nombre,
+      cielo1: c(a.cielo1, b.cielo1),
+      cielo2: c(a.cielo2, b.cielo2),
+      cielo3: c(a.cielo3, b.cielo3),
+      sol1: c(a.sol1, b.sol1),
+      sol2: c(a.sol2, b.sol2),
+      suelo1: c(a.suelo1, b.suelo1),
+      suelo2: c(a.suelo2, b.suelo2),
+      rejilla: c(a.rejilla, b.rejilla),
+      asfalto1: c(a.asfalto1, b.asfalto1),
+      asfalto2: c(a.asfalto2, b.asfalto2),
+      borde1: c(a.borde1, b.borde1),
+      borde2: c(a.borde2, b.borde2),
+      linea: c(a.linea, b.linea),
+      montana: c(a.montana, b.montana),
+      montanaBorde: c(a.montanaBorde, b.montanaBorde),
+      niebla: c(a.niebla, b.niebla),
+      lluvia: t < .5 ? a.lluvia : b.lluvia,
+      tunel: t < .5 ? a.tunel : b.tunel,
+    );
+  }
+}
+
+const paletas = [
+  Paleta(
+    nombre: 'Ciudad neón',
+    cielo1: Color(0xFF07021A),
+    cielo2: Color(0xFF2A0A52),
+    cielo3: Color(0xFFA01C7A),
+    sol1: Color(0xFFFFE45E),
+    sol2: Color(0xFFFF2B8A),
+    suelo1: Color(0xFF0A0217),
+    suelo2: Color(0xFF0D041D),
+    rejilla: Color(0xFFB026FF),
+    asfalto1: Color(0xFF17112B),
+    asfalto2: Color(0xFF1D1636),
+    borde1: Color(0xFFFF2BD6),
+    borde2: Color(0xFFF4EAFF),
+    linea: Color(0xFFE6FAFF),
+    montana: Color(0xFF12042B),
+    montanaBorde: Color(0xFFFF2BD6),
+    niebla: Color(0xFF3A0B5C),
+  ),
+  Paleta(
+    nombre: 'Atardecer retro',
+    cielo1: Color(0xFF1A0630),
+    cielo2: Color(0xFF7A1B5C),
+    cielo3: Color(0xFFFF7A3D),
+    sol1: Color(0xFFFFF27A),
+    sol2: Color(0xFFFF5A2A),
+    suelo1: Color(0xFF1C0820),
+    suelo2: Color(0xFF240B28),
+    rejilla: Color(0xFFFF7A3D),
+    asfalto1: Color(0xFF221327),
+    asfalto2: Color(0xFF2A1830),
+    borde1: Color(0xFFFF8A3D),
+    borde2: Color(0xFFFFF0E0),
+    linea: Color(0xFFFFF4D6),
+    montana: Color(0xFF2B0A2E),
+    montanaBorde: Color(0xFFFFB03D),
+    niebla: Color(0xFF8A2A4A),
+  ),
+  Paleta(
+    nombre: 'Túnel',
+    cielo1: Color(0xFF000000),
+    cielo2: Color(0xFF05020D),
+    cielo3: Color(0xFF0B0520),
+    sol1: Color(0xFF2BE8FF),
+    sol2: Color(0xFF7A3CFF),
+    suelo1: Color(0xFF05030C),
+    suelo2: Color(0xFF070410),
+    rejilla: Color(0xFF2BE8FF),
+    asfalto1: Color(0xFF121022),
+    asfalto2: Color(0xFF17142A),
+    borde1: Color(0xFF2BE8FF),
+    borde2: Color(0xFF0E1A2A),
+    linea: Color(0xFF9FF6FF),
+    montana: Color(0xFF000000),
+    montanaBorde: Color(0xFF000000),
+    niebla: Color(0xFF05020D),
+    tunel: true,
+  ),
+  Paleta(
+    nombre: 'Lluvia',
+    cielo1: Color(0xFF02060F),
+    cielo2: Color(0xFF0A1A33),
+    cielo3: Color(0xFF1C3A5A),
+    sol1: Color(0xFF9FD8FF),
+    sol2: Color(0xFF3A6AB0),
+    suelo1: Color(0xFF040A14),
+    suelo2: Color(0xFF06101C),
+    rejilla: Color(0xFF2B7BFF),
+    asfalto1: Color(0xFF141B2B),
+    asfalto2: Color(0xFF1A2436),
+    borde1: Color(0xFF2BE8FF),
+    borde2: Color(0xFFDDEEFF),
+    linea: Color(0xFFCCF0FF),
+    montana: Color(0xFF07101F),
+    montanaBorde: Color(0xFF2B7BFF),
+    niebla: Color(0xFF13263F),
+    lluvia: true,
+  ),
+];

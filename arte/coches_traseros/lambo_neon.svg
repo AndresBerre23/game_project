@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-122 -128 244 144" width="536.8000000000001" height="316.8">
+  <defs>
+  <linearGradient id="k10sh" x1="0" x2="0" y1="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".3" stop-color="#fff" stop-opacity=".08"/>
+    <stop offset=".65" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+  <linearGradient id="k10side" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".12" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".88" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+  <linearGradient id="k10gl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a4258"/><stop offset=".5" stop-color="#151a26"/><stop offset="1" stop-color="#07090f"/></linearGradient>
+  <linearGradient id="k10cr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".5" stop-color="#9aa0a8"/><stop offset="1" stop-color="#e4e6ea"/></linearGradient>
+  <radialGradient id="k10lamp" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff1f1"/><stop offset=".25" stop-color="#ff4a55"/><stop offset="1" stop-color="#9c0716"/></radialGradient>
+  <pattern id="k10mesh" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#111215"/><circle cx="2" cy="2" r=".9" fill="#2a2c32"/></pattern>
+  <pattern id="k10hex" width="6" height="5.2" patternUnits="userSpaceOnUse"><rect width="6" height="5.2" fill="#0e0f12"/><path d="M1.5,0 L4.5,0 L6,2.6 L4.5,5.2 L1.5,5.2 L0,2.6 Z" fill="none" stroke="#2b2d34" stroke-width=".7"/></pattern>
+  <filter id="k10glow" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="k10blur"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="k10ug" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
+  <linearGradient id="k10rb" gradientUnits="userSpaceOnUse" x1="-98" x2="98" y1="0" y2="0">
+      <stop offset="0" stop-color="#ff7a1a"/><stop offset=".14" stop-color="#ffd21f"/><stop offset=".3" stop-color="#5dff5a"/>
+      <stop offset=".44" stop-color="#1ee3ff"/><stop offset=".56" stop-color="#5a5cff"/><stop offset=".68" stop-color="#c22bff"/>
+      <stop offset=".82" stop-color="#ff2b9c"/><stop offset="1" stop-color="#ff5a2a"/></linearGradient></defs>
+  
+  <ellipse cx="0" cy="-1" rx="102" ry="6" fill="#000" opacity=".65" filter="url(#k10blur)"/>
+  <rect x="62" y="-31" width="32" height="31" rx="5" fill="#0b0b0e" stroke="#2c2d35" stroke-width="1.4"/><line x1="65" x2="91" y1="-27" y2="-27" stroke="#25262d" stroke-width="1.2"/><rect x="-94" y="-31" width="32" height="31" rx="5" fill="#0b0b0e" stroke="#2c2d35" stroke-width="1.4"/><line x1="-91" x2="-65" y1="-27" y2="-27" stroke="#25262d" stroke-width="1.2"/>
+  <path d="M-30,-102 L30,-102 L24,-116 L-24,-116 Z" fill="url(#k10rb)" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M-40,-84 L40,-84 L31,-102 L-31,-102 Z" fill="#101317" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M-34,-93 L34,-93" stroke="#2c3038" stroke-width="1.6"/><path d="M-35.6,-89 L35.6,-89" stroke="#2c3038" stroke-width="1.6"/><path d="M-37.2,-85 L37.2,-85" stroke="#2c3038" stroke-width="1.6"/>
+  <path d="M40,-84 L31,-102 C40,-102 58,-98 70,-90 L78,-84 Z" fill="url(#k10rb)" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M40,-84 L31,-102 C40,-102 58,-98 70,-90 L78,-84 Z" fill="url(#k10sh)"/><path d="M-40,-84 L-31,-102 C-40,-102 -58,-98 -70,-90 L-78,-84 Z" fill="url(#k10rb)" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M-40,-84 L-31,-102 C-40,-102 -58,-98 -70,-90 L-78,-84 Z" fill="url(#k10sh)"/>
+  <path d="M34,-106 q12,-3 13,3 q-1,4 -13,3 Z" fill="url(#k10rb)" stroke="#111" stroke-width="1.2"/><path d="M-34,-106 q-12,-3 -13,3 q-1,4 13,3 Z" fill="url(#k10rb)" stroke="#111" stroke-width="1.2"/>
+  <path d="M-94,-62 C-92,-72 -86,-80 -76,-84 L76,-84 C86,-80 92,-72 94,-62 Z" fill="url(#k10rb)" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M-94,-62 C-92,-72 -86,-80 -76,-84 L76,-84 C86,-80 92,-72 94,-62 Z" fill="url(#k10sh)"/>
+  <text x="0" y="-70" text-anchor="middle" font-family="Inter, 'DejaVu Sans', sans-serif" font-weight="800" font-size="6.4" fill="#f2992a" letter-spacing="1.6">LAMBORGHINI</text>
+  <rect x="-93" y="-62" width="186" height="24" fill="url(#k10hex)" stroke="#111" stroke-width="1.6"/>
+  <g filter="url(#k10glow)"><path d="M92,-60 L40,-60" stroke="#ff2a3a" stroke-width="2.2"/>
+     <path d="M90,-58 L74,-58 L68,-52 L74,-46 L90,-46" fill="none" stroke="#ff2a3a" stroke-width="2.6" stroke-linejoin="round"/><path d="M-92,-60 L-40,-60" stroke="#ff2a3a" stroke-width="2.2"/>
+     <path d="M-90,-58 L-74,-58 L-68,-52 L-74,-46 L-90,-46" fill="none" stroke="#ff2a3a" stroke-width="2.6" stroke-linejoin="round"/></g>
+  <circle cx="13" cy="-45" r="6" fill="url(#k10cr)"/><circle cx="13" cy="-45" r="4.2" fill="#121212"/><circle cx="27" cy="-45" r="6" fill="url(#k10cr)"/><circle cx="27" cy="-45" r="4.2" fill="#121212"/><circle cx="-13" cy="-45" r="6" fill="url(#k10cr)"/><circle cx="-13" cy="-45" r="4.2" fill="#121212"/><circle cx="-27" cy="-45" r="6" fill="url(#k10cr)"/><circle cx="-27" cy="-45" r="4.2" fill="#121212"/>
+  <path d="M-97,-38 L97,-38 L95,-16 C94,-13 91,-12 88,-12 L-88,-12 C-91,-12 -94,-13 -95,-16 Z" fill="url(#k10rb)" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M-97,-38 L97,-38 L95,-16 C94,-13 91,-12 88,-12 L-88,-12 C-91,-12 -94,-13 -95,-16 Z" fill="url(#k10sh)"/>
+  <path d="M-58,-34 L58,-34 L52,-12 L-52,-12 Z" fill="#0f1114" stroke="#111" stroke-width="1.2"/>
+  <path d="M-36,-32 L-36,-13" stroke="#2a2d33" stroke-width="2"/><path d="M-18,-32 L-18,-13" stroke="#2a2d33" stroke-width="2"/><path d="M0,-32 L0,-13" stroke="#2a2d33" stroke-width="2"/><path d="M18,-32 L18,-13" stroke="#2a2d33" stroke-width="2"/><path d="M36,-32 L36,-13" stroke="#2a2d33" stroke-width="2"/>
+  <path d="M-94,-17 L-60,-15 M94,-17 L60,-15" stroke="#ff8a1f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-80,-24 L-62,-22 M80,-24 L62,-22" stroke="#ff2bd6" stroke-width="2" stroke-linecap="round"/></svg>

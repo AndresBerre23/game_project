@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-113 -175 226 191" width="497.20000000000005" height="420.20000000000005">
+  <defs>
+  <linearGradient id="k14sh" x1="0" x2="0" y1="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".3" stop-color="#fff" stop-opacity=".08"/>
+    <stop offset=".65" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
+  <linearGradient id="k14side" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".12" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".88" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+  <linearGradient id="k14gl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a4258"/><stop offset=".5" stop-color="#151a26"/><stop offset="1" stop-color="#07090f"/></linearGradient>
+  <linearGradient id="k14cr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".5" stop-color="#9aa0a8"/><stop offset="1" stop-color="#e4e6ea"/></linearGradient>
+  <radialGradient id="k14lamp" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff1f1"/><stop offset=".25" stop-color="#ff4a55"/><stop offset="1" stop-color="#9c0716"/></radialGradient>
+  <pattern id="k14mesh" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#111215"/><circle cx="2" cy="2" r=".9" fill="#2a2c32"/></pattern>
+  <pattern id="k14hex" width="6" height="5.2" patternUnits="userSpaceOnUse"><rect width="6" height="5.2" fill="#0e0f12"/><path d="M1.5,0 L4.5,0 L6,2.6 L4.5,5.2 L1.5,5.2 L0,2.6 Z" fill="none" stroke="#2b2d34" stroke-width=".7"/></pattern>
+  <filter id="k14glow" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="k14blur"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="k14ug" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  
+  <ellipse cx="0" cy="-1" rx="93" ry="6" fill="#000" opacity=".65" filter="url(#k14blur)"/>
+  <rect x="56" y="-32" width="27" height="32" rx="5" fill="#0b0b0e" stroke="#2c2d35" stroke-width="1.4"/><line x1="59" x2="80" y1="-28" y2="-28" stroke="#25262d" stroke-width="1.2"/><rect x="-83" y="-32" width="27" height="32" rx="5" fill="#0b0b0e" stroke="#2c2d35" stroke-width="1.4"/><line x1="-80" x2="-59" y1="-28" y2="-28" stroke="#25262d" stroke-width="1.2"/>
+  <path d="M87,-112 q11,-2 11,5 q0,6 -11,5 Z" fill="#f1f2f3" stroke="#b8bcc2" stroke-width=".8"/><path d="M87,-104 l9,-1" stroke="#222" stroke-width="2"/><path d="M-87,-112 q-11,-2 -11,5 q0,6 11,5 Z" fill="#f1f2f3" stroke="#b8bcc2" stroke-width=".8"/><path d="M-87,-104 l-9,-1" stroke="#222" stroke-width="2"/>
+  <path d="M-86,-40 L86,-40 L87,-92 C86,-114 82,-132 74,-144 C70,-149 65,-151 58,-151 L-58,-151 C-65,-151 -70,-149 -74,-144 C-82,-132 -86,-114 -87,-92 Z" fill="#f1f2f3"/><path d="M-86,-40 L86,-40 L87,-92 C86,-114 82,-132 74,-144 C70,-149 65,-151 58,-151 L-58,-151 C-65,-151 -70,-149 -74,-144 C-82,-132 -86,-114 -87,-92 Z" fill="url(#k14sh)" stroke="rgba(0,0,0,.22)" stroke-width="0.8"/>
+  <path d="M-58,-151 L58,-151 L60,-160 C60,-162 58,-163 56,-163 L-56,-163 C-58,-163 -60,-162 -60,-160 Z" fill="#fafbfc"/>
+  <path d="M50,-162 L52,-152" stroke="#1b1c20" stroke-width="3" stroke-linecap="round"/><path d="M-50,-162 L-52,-152" stroke="#1b1c20" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-70,-94 L70,-94 C74,-94 76,-97 75,-101 C72,-116 68,-130 60,-139 C58,-141 55,-142 51,-142 L-51,-142 C-55,-142 -58,-141 -60,-139 C-68,-130 -72,-116 -75,-101 C-76,-97 -74,-94 -70,-94 Z" fill="#1b1c20"/>
+  <path d="M-62,-98 L62,-98 C65,-98 66,-100 65.4,-103 C63,-115 59,-126 53,-133 C52,-134.6 50,-135.4 47,-135.4 L-47,-135.4 C-50,-135.4 -52,-134.6 -53,-133 C-59,-126 -63,-115 -65.4,-103 C-66,-100 -65,-98 -62,-98 Z" fill="url(#k14gl)"/>
+  <path d="M-34,-100 L-10,-133" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+  <path d="M-52,-144 L52,-144 C55,-144 57,-146 57,-148 L-57,-148 C-57,-146 -55,-144 -52,-144 Z" fill="#dfe1e4"/>
+  <g filter="url(#k14glow)"><rect x="-14" y="-147.4" width="28" height="2.2" rx="1" fill="#ff2a3a"/></g>
+  <path d="M8,-99 L-34,-103" stroke="#050506" stroke-width="2.2" stroke-linecap="round"/><circle cx="8" cy="-99" r="2.2" fill="#111"/>
+  <path d="M88,-70 L88,-96 C86,-108 80,-116 74,-114 L66,-90 C64,-84 66,-78 72,-76 Z" fill="#7d0d1a" stroke="#3b050b" stroke-width="1"/><path d="M-88,-70 L-88,-96 C-86,-108 -80,-116 -74,-114 L-66,-90 C-64,-84 -66,-78 -72,-76 Z" fill="#7d0d1a" stroke="#3b050b" stroke-width="1"/>
+  <g filter="url(#k14glow)"><path d="M85,-74 L85,-95 C83,-104 79,-109 75,-108 L69,-90" stroke="#ff2a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-85,-74 L-85,-95 C-83,-104 -79,-109 -75,-108 L-69,-90" stroke="#ff2a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
+  <path d="M-66,-86 C-30,-83 30,-83 66,-86" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/>
+  <rect x="-10" y="-80" width="20" height="4" rx="2" fill="#2a2b30"/>
+  <rect x="-26" y="-68" width="52" height="16" rx="2" fill="#e6e8ea" stroke="#c4c8cd" stroke-width=".8"/>
+  <path d="M-88,-40 L88,-40 L88,-22 C88,-16 84,-12 78,-12 L-78,-12 C-84,-12 -88,-16 -88,-22 Z" fill="#f1f2f3"/>
+  <path d="M-88,-40 L88,-40 L88,-22 C88,-16 84,-12 78,-12 L-78,-12 C-84,-12 -88,-16 -88,-22 Z" fill="url(#k14sh)"/>
+  <path d="M-74,-24 L74,-24 L70,-12 L-70,-12 Z" fill="#2a2b30"/>
+  <path d="M-40,-20 L40,-20 L38,-14 L-38,-14 Z" fill="#a9adb3"/>
+  <rect x="74" y="-36" width="10" height="3" rx="1.4" fill="#c11420"/><rect x="-84" y="-36" width="10" height="3" rx="1.4" fill="#c11420"/></svg>

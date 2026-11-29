@@ -1,5 +1,5 @@
 name: game_project
-description: "A new Flutter project."
+description: "NiTRON: carreras arcade neón en pseudo-3D."
 
 publish_to: 'none'
 
@@ -9,26 +9,25 @@ environment:
   sdk: '>=3.7.2 <4.0.0'
 
 dependencies:
-  cupertino_icons: ^1.0.8
+  camera: ^0.12.2
+  flame: ^1.38.2
   flame_audio: ^2.11.6
   flutter:
     sdk: flutter
-  flutter_launcher_icons: ^0.14.3
-  flutter_spinkit: ^5.2.1
-  flutter_svg: ^2.1.0
-  google_fonts: ^6.2.1
-  http: ^1.4.0
-  pub_semver: ^2.2.0
+  image: ^4.13.1
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
   sensors_plus: ^6.1.1
-  url_launcher: ^6.3.1
-
+  shared_preferences: ^2.5.6
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/logo.png"
+  image_path: "arte/logo.png"
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^5.0.0
+  flutter_native_splash: ^2.4.8
   flutter_test:
     sdk: flutter
 
@@ -37,6 +36,14 @@ flutter:
 
   assets:
     - assets/images/
-    - assets/audio/
-    - assets/images/trafico/
     - assets/images/coches/
+    - assets/audio/
+
+flutter_native_splash:
+  color: "#000000"
+  image: arte/splash/logo_splash.png
+  android_12:
+    color: "#000000"
+    image: arte/splash/logo_android12.png
+  fullscreen: true
+  web: false

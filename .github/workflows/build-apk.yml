@@ -1,13 +1,52 @@
-name: Tag Event
+name: Compilar APK
 
 on:
   push:
-    tags:
-      - 'v*' # 🚀 Se ejecutará cuando crees un nuevo tag (ejemplo: v1.1.0)
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
-  notify:
+  apk:
     runs-on: ubuntu-latest
     steps:
-      - name: 🎉 Notificación de nuevo tag
-        run: echo "🚀 Se ha creado el tag ${{ github.ref_name }}"
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Dependencias
+        run: flutter pub get
+
+      - name: Análisis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Pruebas
+        run: flutter test
+
+      - name: Compilar APK
+        run: flutter build apk --release
+
+      - name: Subir APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: nitron-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publicar release (solo con tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/app/outputs/flutter-apk/app-release.apk
