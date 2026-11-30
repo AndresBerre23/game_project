@@ -1,44 +1,48 @@
 # NiTRON
 
-Juego de carreras arcade con estética neón retro y vista **pseudo-3D**. La cámara va detrás del coche, la carretera tiene curvas y colinas, y tienes que esquivar el tráfico pasando lo más cerca posible.
+NiTRON es un juego de carreras arcade con estética neón retro y una carretera en pseudo-3D. Esquiva el tráfico, encadena rozones para cargar el nitro y recoge monedas para mejorar tu coche.
 
-## Cómo se juega
+## Capturas
 
-- **Girar:** inclina el teléfono o mantén pulsado un lado de la pantalla. En computadora: flechas o A/D.
-- **Rozones:** pasar muy cerca de un coche sin chocar da puntos, sube el combo y carga el nitro.
-- **Nitro (N₂O):** más velocidad, zoom y atraviesas el tráfico. En computadora: barra espaciadora.
-- **Monedas y poderes:** imán, escudo, puntos ×2 y nitro. Evita conos y aceite.
-- **Modos:** Infinito, Contrarreloj y Doble sentido.
+| Menú principal | En carrera | Gira Neón |
+| --- | --- | --- |
+| <img src="docs/capturas/menu.jpg" width="225" alt="Menú principal de NiTRON con acceso a los modos de juego y al garaje"> | <img src="docs/capturas/carrera.jpg" width="225" alt="Coche en carrera con el velocímetro y el botón de nitro"> | <img src="docs/capturas/gira-neon.jpg" width="225" alt="Etapas de Gira Neón con objetivos y estrellas"> |
 
-Con las monedas compras y mejoras coches en el garaje y los personalizas con luz bajo el coche, llama del nitro, estela, matrícula y pegatinas. También puedes **crear tu propio coche** con una foto, con una imagen generada por IA (la app te da el prompt) o subiendo una imagen.
+Las capturas muestran la versión de prueba de Gira Neón.
 
-## Requisitos
+## Descargar APK para Android
 
-- Flutter 3.50 o superior (`flutter upgrade`).
-- Java 21 para compilar en Android.
+| Versión publicada | Descarga |
+| --- | --- |
+| [v1.0.2](https://github.com/AndresBerre23/game_project/releases/tag/v1.0.2) | [Descargar APK](https://github.com/AndresBerre23/game_project/releases/download/v1.0.2/app-release.apk) |
+| [v1.0.1](https://github.com/AndresBerre23/game_project/releases/tag/v1.0.1) | [Descargar APK](https://github.com/AndresBerre23/game_project/releases/download/v1.0.1/app-release.apk) |
+
+Los APK publicados son versiones anteriores a Gira Neón. Inicia sesión con acceso al repositorio para descargar el archivo y ábrelo en tu Android para instalarlo.
+
+Para probar la rama `main`, abre la última ejecución exitosa de [Compilar APK](https://github.com/AndresBerre23/game_project/actions/workflows/build-apk.yml?query=branch%3Amain+is%3Asuccess), descarga el artefacto `nitron-apk` y extrae `app-release.apk` del ZIP.
+
+## Modos de juego
+
+| Modo | Objetivo |
+| --- | --- |
+| **Infinito** | Llega lo más lejos posible y supera tu récord. |
+| **Contrarreloj** | Cruza los puntos de control para ganar tiempo y evita choques que te restan segundos. |
+| **Doble sentido** | Suma el doble de puntos en el carril contrario mientras esquivas el tráfico que viene de frente. |
+| **Gira Neón** *(en prueba)* | Completa tres etapas con meta y objetivos opcionales. Gana estrellas para desbloquear pistas y la Estela Aurora. |
+
+En Android puedes dirigir el coche inclinando el teléfono o manteniendo pulsado un lado de la pantalla. Con teclado puedes girar con las flechas o A/D y activar el nitro con la barra espaciadora.
+
+Recoge monedas, esquiva conos y aceite, y aprovecha poderes como el escudo y el imán. En el garaje puedes comprar y mejorar coches, personalizarlos con luces, estelas y pegatinas, o crear uno a partir de una imagen.
+
+## Desarrollo
+
+El juego usa Flutter y Flame. La compilación de Android en GitHub Actions utiliza Flutter 3.50.1, el SDK de Android y JDK 21.
 
 ```bash
 flutter pub get
-flutter run            # en el teléfono o emulador
-flutter test           # pruebas
-flutter build apk      # APK de release
+flutter run
+flutter test
+flutter build apk --release
 ```
 
-GitHub Actions compila el APK en cada push; descárgalo en la pestaña *Actions*, en el artefacto `nitron-apk`. Al crear un tag `v*` se publica como release.
-
-## Estructura
-
-```
-lib/
-  main.dart               App y tema
-  tema.dart               Colores neón
-  data/                   Catálogo de coches, progreso guardado, misiones
-  game/                   Motor pseudo-3D (Flame): pista, tráfico, dibujo, paletas
-  screens/                Splash, menú, partida + HUD, garaje, misiones, ajustes, crear coche
-  servicios/              Audio, silueta y procesado de imágenes
-  widgets/neon.dart       Componentes de interfaz neón
-arte/                     Fuentes: coches originales, coches traseros (SVG) y splash
-assets/                   Imágenes optimizadas (WebP) y sonidos
-```
-
-La hoja de ruta está en [PENDIENTES.md](PENDIENTES.md).
+El APK queda en `build/app/outputs/flutter-apk/app-release.apk`. Consulta la [hoja de ruta](PENDIENTES.md) y el [diseño de Gira Neón](GIRA_NEON.md).
