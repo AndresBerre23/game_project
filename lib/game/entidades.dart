@@ -58,6 +58,15 @@ class Popup {
   double t = 0;
 }
 
+typedef HudGira = ({
+  int restante,
+  double progreso,
+  String objetivo1,
+  String objetivo2,
+  bool logrado1,
+  bool logrado2,
+});
+
 /// Datos que el HUD (widgets de Flutter) muestra.
 class HudDatos {
   const HudDatos({
@@ -75,6 +84,7 @@ class HudDatos {
     this.escudo = false,
     this.escenario = '',
     this.contrario = false,
+    this.gira,
   });
 
   final int puntos;
@@ -91,4 +101,5 @@ class HudDatos {
   final bool escudo;
   final String escenario;
   final bool contrario;
+  final HudGira? gira;
 }

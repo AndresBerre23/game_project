@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'dart:ui';
 
+import '../data/gira_neon.dart';
+
 /// Constantes del mundo. 100 unidades = 1 metro.
 class Mundo {
   static const double seg = 200; // largo de un segmento (2 m)
@@ -28,7 +30,7 @@ class Segmento {
 
 /// Pista infinita: los segmentos se guardan en un búfer circular y se generan por delante.
 class Pista {
-  Pista(this._rnd) {
+  Pista(this._rnd, {this.etapa}) {
     for (var i = 0; i < n; i++) {
       _buf[i] = Segmento();
     }
@@ -38,6 +40,7 @@ class Pista {
 
   static const int n = 900;
   final Random _rnd;
+  final GiraEtapa? etapa;
   final List<Segmento?> _buf = List.filled(n, null);
   int _siguiente = 0;
   double _ultimaY = 0;
@@ -54,8 +57,13 @@ class Pista {
 
   /// Genera segmentos hasta tener suficientes por delante del índice actual.
   void asegurar(int indiceActual) {
+    final giro = etapa;
     while (_siguiente < indiceActual + n - 200) {
-      _pieza();
+      if (giro == null) {
+        _pieza();
+      } else {
+        _piezaGira(giro);
+      }
     }
   }
 
@@ -90,6 +98,30 @@ class Pista {
   }
 
   void _recto(int largo, double alto) => _tramo(largo ~/ 3, largo - 2 * (largo ~/ 3), largo ~/ 3, 0, alto);
+
+  void _piezaGira(GiraEtapa etapa) {
+    // La recta final deja que la meta aparezca delante del coche con tiempo.
+    final rectaFinal = ((etapa.distancia - 180) * 100 / Mundo.seg).floor();
+    if (_siguiente >= rectaFinal) {
+      _recto(80, 0);
+      return;
+    }
+    final pieza = (_siguiente - 30) ~/ 80;
+    final lado = pieza.isEven ? 1.0 : -1.0;
+    final (curva, alto) = switch (etapa) {
+      GiraEtapa.ciudad => switch (pieza % 4) {
+        0 => (.85, 1.0),
+        1 => (0.0, 0.0),
+        2 => (-.75, -1.0),
+        _ => (0.0, 0.0),
+      },
+      GiraEtapa.tunel => (.33 * lado, 6.0 * lado),
+      GiraEtapa.atardecer => (1.35 * lado, 2.5 * lado),
+    };
+    final largo = min(80, rectaFinal - _siguiente);
+    final transicion = largo ~/ 4;
+    _tramo(transicion, largo - 2 * transicion, transicion, curva, alto);
+  }
 
   void _pieza() {
     // Las curvas y colinas se vuelven más fuertes con la distancia.

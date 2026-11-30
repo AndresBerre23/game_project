@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../data/catalogo.dart';
+import '../data/gira_neon.dart';
 import '../data/progreso.dart';
 import '../main.dart';
 import '../servicios/audio.dart';
@@ -12,7 +13,9 @@ import '../widgets/neon.dart';
 import 'crear_coche_screen.dart';
 
 class GarajeScreen extends StatefulWidget {
-  const GarajeScreen({super.key});
+  const GarajeScreen({super.key, this.abrirEstilo = false});
+
+  final bool abrirEstilo;
 
   @override
   State<GarajeScreen> createState() => _GarajeScreenState();
@@ -31,6 +34,7 @@ class _GarajeScreenState extends State<GarajeScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.abrirEstilo) _pestana = 2;
     _i = coches.indexWhere((c) => c.id == p.seleccionado).clamp(0, coches.length - 1);
     _pc = PageController(initialPage: _i, viewportFraction: .62);
     _matricula.text = p.estiloDe(actual.id).matricula;
@@ -150,7 +154,7 @@ class _GarajeScreenState extends State<GarajeScreen> {
   Widget _pestanas() {
     const nombres = ['Características', 'Mejoras', 'Estilo'];
     if (_i >= coches.length) return const SizedBox.shrink();
-    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+    return Wrap(alignment: WrapAlignment.center, runSpacing: 4, children: [
       for (var k = 0; k < 3; k++)
         GestureDetector(
           onTap: () => setState(() => _pestana = k),
@@ -292,6 +296,31 @@ class _GarajeScreenState extends State<GarajeScreen> {
         colores('Luz bajo el coche', e.underglow, (v) => e.underglow = v),
         colores('Llama del nitro', e.nitro, (v) => e.nitro = v),
         colores('Estela de las luces', e.estela, (v) => e.estela = v),
+        ChoiceChip(
+          avatar: Icon(
+            p.giraCompletada
+                ? Icons.auto_awesome_rounded
+                : Icons.lock_outline_rounded,
+            size: 17,
+            color: const Color(estelaGiraNeon),
+          ),
+          label: const Text('Estela Aurora'),
+          selected: e.estela == estelaGiraNeon,
+          selectedColor: const Color(0xFF1C554E),
+          onSelected: p.giraCompletada
+              ? (equipar) {
+                  e.estela = equipar ? estelaGiraNeon : 0;
+                  Audio.efecto('selected.mp3', volumen: .5);
+                  p.guardar();
+                }
+              : null,
+        ),
+        if (!p.giraCompletada)
+          Text(
+            'Completa Gira Neón para desbloquearla.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        const SizedBox(height: 12),
         const Text('Matrícula', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         TextField(
@@ -299,7 +328,7 @@ class _GarajeScreenState extends State<GarajeScreen> {
           maxLength: 8,
           textCapitalization: TextCapitalization.characters,
           decoration: InputDecoration(
-            hintText: c.id == 'alto' ? 'Vacío = ADP-216 original' : 'Vacío = sin cambiar',
+            hintText: c.id == 'alto' ? 'Vacío = sin matrícula' : 'Vacío = sin cambiar',
             isDense: true,
             counterText: '',
             border: const OutlineInputBorder(),

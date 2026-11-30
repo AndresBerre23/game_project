@@ -362,7 +362,9 @@ extension RenderNitron on NitronGame {
     final pt = _puntoEn(sp, pc, 0);
     final m = pt.w / Mundo.rw * 100;
     final alto = 6 * m, mitad = pt.w * 1.2;
-    final col = const Color(0xFF39FF88);
+    final col = etapa == null
+        ? const Color(0xFF39FF88)
+        : const Color(0xFFFFD677);
     final linea = Paint()
       ..color = col
       ..strokeWidth = max(1.5, m * .25)
@@ -373,7 +375,16 @@ extension RenderNitron on NitronGame {
     final banner = Rect.fromLTRB(pt.x - mitad, pt.y - alto - m * 1.2, pt.x + mitad, pt.y - alto);
     canvas.drawRect(banner, Paint()..color = const Color(0xDD0B0620));
     canvas.drawRect(banner, linea);
-    if (m > 3) _texto(canvas, 'CHECKPOINT', banner.center, m * .8, Colors.white, brillo: col);
+    if (m > 3) {
+      _texto(
+        canvas,
+        etapa == null ? 'CHECKPOINT' : 'META',
+        banner.center,
+        m * .8,
+        Colors.white,
+        brillo: col,
+      );
+    }
   }
 
   // ---------------------------------------------------------------- jugador
@@ -395,12 +406,18 @@ extension RenderNitron on NitronGame {
     if (estilo.estela != 0 && pctVel > .45 && estado == EstadoJuego.corriendo) {
       final c = Color(estilo.estela);
       final a = ((pctVel - .45) * 1.4).clamp(0.0, .55);
+      final trazo = Paint()
+        ..strokeWidth = cuerpoPx * .065
+        ..strokeCap = StrokeCap.round;
       for (final s in [-1, 1]) {
         final ini = Offset(pt.dx + s * cuerpoPx * .38, pt.dy - altoPx * .45);
-        canvas.drawLine(ini, Offset(ini.dx - inclinacion * 300, size.y + 20), Paint()
-          ..shader = ui.Gradient.linear(ini, Offset(ini.dx, size.y), [c.withValues(alpha: a), c.withValues(alpha: 0)])
-          ..strokeWidth = cuerpoPx * .06
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, cuerpoPx * .03));
+        final fin = Offset(ini.dx - inclinacion * 300, size.y);
+        trazo.shader = ui.Gradient.linear(
+          ini,
+          fin,
+          [c.withValues(alpha: a), c.withValues(alpha: 0)],
+        );
+        canvas.drawLine(ini, fin, trazo);
       }
     }
     // Llamas del nitro
@@ -439,6 +456,7 @@ extension RenderNitron on NitronGame {
       final r = Rect.fromCenter(center: c, width: tp.width + dst.height * .04, height: tp.height + dst.height * .01);
       canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(2)), Paint()..color = const Color(0xFFFF2BD6));
       tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
+      tp.dispose();
     }
     canvas.restore();
 
@@ -498,8 +516,8 @@ extension RenderNitron on NitronGame {
     }
   }
 
-  TextPainter _tp(String t, double tam, Color color, {Color? brillo, double? maxAncho}) {
-    final tp = TextPainter(
+  TextPainter _tp(String t, double tam, Color color, {Color? brillo}) {
+    return TextPainter(
       text: TextSpan(
         text: t,
         style: TextStyle(
@@ -512,14 +530,20 @@ extension RenderNitron on NitronGame {
       textDirection: TextDirection.ltr,
       maxLines: 1,
     )..layout();
-    if (maxAncho != null && tp.width > maxAncho) {
-      return _tp(t, tam * maxAncho / tp.width, color, brillo: brillo);
-    }
-    return tp;
   }
 
   void _texto(Canvas canvas, String t, Offset centro, double tam, Color color, {Color? brillo, double? maxAncho}) {
-    final tp = _tp(t, tam, color, brillo: brillo, maxAncho: maxAncho);
-    tp.paint(canvas, centro - Offset(tp.width / 2, tp.height / 2));
+    final tp = _tp(t, tam, color, brillo: brillo);
+    final mitad = Offset(tp.width / 2, tp.height / 2);
+    if (maxAncho != null && tp.width > maxAncho) {
+      canvas.save();
+      canvas.translate(centro.dx, centro.dy);
+      canvas.scale(maxAncho / tp.width);
+      tp.paint(canvas, -mitad);
+      canvas.restore();
+    } else {
+      tp.paint(canvas, centro - mitad);
+    }
+    tp.dispose();
   }
 }

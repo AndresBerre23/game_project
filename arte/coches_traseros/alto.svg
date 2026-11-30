@@ -44,5 +44,4 @@
   <path d="M-75,-46 L75,-46 C77,-46 78,-44 78,-41 L77,-20 C77,-15 74,-12 69,-12 L-69,-12 C-74,-12 -77,-15 -77,-20 L-78,-41 C-78,-44 -77,-46 -75,-46 Z" fill="#26272b"/>
   <path d="M-75,-46 L75,-46 L76,-40 L-76,-40 Z" fill="#3a3b40"/>
   <path d="M-66,-16 L66,-16" stroke="#1a1a1d" stroke-width="2"/>
-  <rect x="-25" y="-36" width="50" height="15" rx="1.5" fill="#f2f2ec" stroke="#9a9a92" stroke-width=".7"/>
-  <text x="0" y="-24.6" text-anchor="middle" font-family="Inter, 'DejaVu Sans', sans-serif" font-weight="800" font-size="10" fill="#141414" letter-spacing=".3">ADP-216</text></svg>
+  </svg>

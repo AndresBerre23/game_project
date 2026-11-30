@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../data/catalogo.dart';
+import '../data/gira_neon.dart';
 import '../data/misiones.dart';
 import '../data/progreso.dart';
 import '../main.dart';
@@ -12,6 +13,7 @@ import '../tema.dart';
 import '../widgets/neon.dart';
 import 'ajustes_screen.dart';
 import 'garaje_screen.dart';
+import 'gira_neon_screen.dart';
 import 'juego_screen.dart';
 import 'misiones_screen.dart';
 
@@ -100,32 +102,45 @@ class _MenuScreenState extends State<MenuScreen> {
           child: ListenableBuilder(
             listenable: p,
             builder: (context, _) => LayoutBuilder(builder: (context, c) {
-              final compacto = c.maxHeight < 640;
+              final compacto = c.maxHeight < 755;
               return Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
-                  child: Padding(
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Column(children: [
-                      const SizedBox(height: 8),
-                      _barraSuperior(),
-                      const Spacer(),
-                      Image.asset('assets/images/logo.webp', height: compacto ? 90 : 130),
-                      const NeonText('NiTRON', tamano: 48, espaciado: 6, brillo: Neon.magenta),
-                      const Spacer(),
-                      _cochePreview(compacto ? 110 : 150),
-                      const Spacer(),
-                      _selectorModo(),
-                      const SizedBox(height: 16),
-                      BotonNeon(texto: 'JUGAR', icono: Icons.play_arrow_rounded, grande: true, ancho: 260, onTap: () => _ir(JuegoScreen(modo: p.modo))),
-                      const SizedBox(height: 16),
-                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        _botonIcono(Icons.garage_rounded, 'Garaje', () => _ir(const GarajeScreen())),
-                        _botonIcono(Icons.flag_rounded, 'Misiones', () => _ir(const MisionesScreen()), aviso: p.misiones.any((m) => m.completada && !m.reclamada)),
-                        _botonIcono(Icons.tune_rounded, 'Ajustes', () => _ir(const AjustesScreen())),
-                      ]),
-                      SizedBox(height: compacto ? 8 : 20),
-                    ]),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: c.maxHeight),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Padding(padding: const EdgeInsets.only(top: 8), child: _barraSuperior()),
+                          Column(children: [
+                            const SizedBox(height: 8),
+                            Image.asset('assets/images/logo.webp', height: compacto ? 84 : 124),
+                            NeonText('NiTRON', tamano: compacto ? 41 : 48, espaciado: 6, brillo: Neon.magenta),
+                          ]),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: _cochePreview(compacto ? 104 : 142),
+                          ),
+                          Column(children: [
+                            _entradaGira(),
+                            const SizedBox(height: 12),
+                            _selectorModo(),
+                            const SizedBox(height: 12),
+                            BotonNeon(texto: 'JUGAR', icono: Icons.play_arrow_rounded, grande: true, ancho: 260, onTap: () => _ir(JuegoScreen(modo: p.modo))),
+                          ]),
+                          Padding(
+                            padding: EdgeInsets.only(top: 12, bottom: compacto ? 8 : 20),
+                            child: Wrap(alignment: WrapAlignment.center, runSpacing: 8, children: [
+                              _botonIcono(Icons.garage_rounded, 'Garaje', () => _ir(const GarajeScreen())),
+                              _botonIcono(Icons.flag_rounded, 'Misiones', () => _ir(const MisionesScreen()), aviso: p.misiones.any((m) => m.completada && !m.reclamada)),
+                              _botonIcono(Icons.tune_rounded, 'Ajustes', () => _ir(const AjustesScreen())),
+                            ]),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               );
@@ -133,6 +148,43 @@ class _MenuScreenState extends State<MenuScreen> {
           ),
         ),
       ]),
+    );
+  }
+
+  Widget _entradaGira() {
+    const aurora = Color(estelaGiraNeon);
+    return Material(
+      color: const Color(0xEC142A36),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: aurora),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _ir(const GiraNeonScreen()),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              const Icon(Icons.route_rounded, color: aurora, size: 29),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Gira Neón', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                    Text(
+                      p.estrellasGira == 0 ? 'Campaña · 3 pistas' : '${p.estrellasGira}/9 estrellas',
+                      style: const TextStyle(fontSize: 11.5, color: aurora),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: aurora),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

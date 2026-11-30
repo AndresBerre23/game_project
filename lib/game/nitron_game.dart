@@ -11,6 +11,7 @@ import 'package:flame/events.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../data/catalogo.dart';
+import '../data/gira_neon.dart';
 import '../data/misiones.dart';
 import '../data/progreso.dart';
 import '../servicios/audio.dart';
@@ -33,9 +34,13 @@ class NitronGame extends FlameGame with KeyboardEvents {
     required this.control,
     required this.sensibilidad,
     required this.onFin,
+    this.etapa,
     int? semilla,
-  })  : rnd = Random(semilla),
-        st = Progreso.i.statsFinales(coche);
+  })  : rnd = Random(etapa?.semilla ?? semilla),
+        st = Progreso.i.statsFinales(coche) {
+    indicePaleta = escenarioEn(0);
+    paleta = paletas[indicePaleta];
+  }
 
   final CocheDef coche;
   final Estilo estilo;
@@ -43,10 +48,11 @@ class NitronGame extends FlameGame with KeyboardEvents {
   final TipoControl control;
   final double sensibilidad;
   final void Function(ResultadoPartida r) onFin;
+  final GiraEtapa? etapa;
   final Random rnd;
   final ({double velocidad, double aceleracion, double manejo, double nitro}) st;
 
-  late final Pista pista = Pista(rnd);
+  late final Pista pista = Pista(rnd, etapa: etapa);
   final hud = ValueNotifier(const HudDatos());
 
   // ---------------------------------------------------------------- estado
@@ -80,7 +86,22 @@ class NitronGame extends FlameGame with KeyboardEvents {
   double tiempoRestante = 45;
   double siguienteCheckpoint = 1000;
   int checkpoints = 0;
-  List<double> get puertas => modo == ModoJuego.contrarreloj ? [for (var k = 0; k < 2; k++) (siguienteCheckpoint + k * 1000) * 100 + Mundo.jugadorZ] : const [];
+  List<double> get puertas {
+    final tramo = etapa;
+    if (tramo != null) return [tramo.distancia * 100.0 + Mundo.jugadorZ];
+    if (modo != ModoJuego.contrarreloj) return const [];
+    return [
+      for (var k = 0; k < 2; k++)
+        (siguienteCheckpoint + k * 1000) * 100 + Mundo.jugadorZ,
+    ];
+  }
+
+  ResultadoGira? resultadoGira;
+  double _tiempoGira = 0;
+  int _choquesGira = 0;
+  bool _nitroGira = false;
+  double _metrosContrarioGira = 0;
+  double _mejorContrarioGira = 0;
 
   final List<CocheTrafico> trafico = [];
   final List<Objeto> objetos = [];
@@ -141,7 +162,7 @@ class NitronGame extends FlameGame with KeyboardEvents {
       infoJugador = spritesInfo[coche.asset] ?? const SpriteInfo();
     }
     const inicio = int.fromEnvironment('INICIO_M');
-    if (kDebugMode && inicio > 0) {
+    if (kDebugMode && etapa == null && inicio > 0) {
       metros = inicio.toDouble();
       posicion = inicio * 100.0;
       pista.dificultad = metros;
@@ -219,7 +240,7 @@ class NitronGame extends FlameGame with KeyboardEvents {
   }
 
   double get _steer {
-    if (_autopiloto) return _steerAutopiloto();
+    if (_autopiloto && etapa == null) return _steerAutopiloto();
     final t = steerTactil + _steerTeclado;
     if (t != 0) return t.clamp(-1, 1);
     return _steerInclinacion;
@@ -231,6 +252,7 @@ class NitronGame extends FlameGame with KeyboardEvents {
     if (!puedeNitro) return;
     nitroActivo = true;
     usosNitro++;
+    if (etapa == GiraEtapa.ciudad && mejorCombo >= 4) _nitroGira = true;
     sacudida = max(sacudida, .25);
     Audio.efecto('enciende.mp3', volumen: .6);
     Audio.vibrar();
@@ -248,10 +270,70 @@ class NitronGame extends FlameGame with KeyboardEvents {
   void _popup(String t, Offset p, Color c, {double tam = 22}) => popups.add(Popup(t, p, c, tam: tam));
 
   /// Índice del escenario según la distancia en metros.
-  int escenarioEn(double m) => (m ~/ 2500) % paletas.length;
+  int escenarioEn(double m) => switch (etapa) {
+    GiraEtapa.ciudad => 0,
+    GiraEtapa.tunel => 2,
+    GiraEtapa.atardecer => 1,
+    null => (m ~/ 2500) % paletas.length,
+  };
+
   bool esTunel(double zAbs) {
+    if (etapa != null) return etapa == GiraEtapa.tunel;
     final m = zAbs / 100;
     return escenarioEn(m) == 2 && (m % 2500) > 120;
+  }
+
+  int get _tiempoGiraMs => (_tiempoGira * 1000).round();
+  bool get _enCarrilContrario => jugadorX >= -1 && jugadorX < -.33;
+  bool get _contrarioActivo =>
+      modo == ModoJuego.dobleSentido &&
+      (etapa == null ? jugadorX < -.33 : _enCarrilContrario);
+
+  (bool, bool) _objetivosGira(GiraEtapa tramo) => switch (tramo) {
+    GiraEtapa.ciudad => (_nitroGira, monedas >= 10),
+    GiraEtapa.tunel => (
+      _choquesGira == 0,
+      _tiempoGiraMs <= GiraEtapa.tiempoTunel * 1000,
+    ),
+    GiraEtapa.atardecer => (_mejorContrarioGira >= 500, mejorCombo >= 4),
+  };
+
+  HudGira? get _hudGira {
+    final tramo = etapa;
+    if (tramo == null) return null;
+    final (logrado1, logrado2) = _objetivosGira(tramo);
+    final (objetivo1, objetivo2) = switch (tramo) {
+      GiraEtapa.ciudad => (
+        logrado1
+            ? 'Rozones + nitro'
+            : mejorCombo >= 4
+            ? 'Usa el nitro'
+            : 'Rozones seguidos ${combo - 1}/3',
+        'Monedas ${min(monedas, 10)}/10',
+      ),
+      GiraEtapa.tunel => (
+        _choquesGira == 0 ? 'Sin choques' : 'Choques: $_choquesGira',
+        'Tiempo ${_tiempoGira.floor()}/${GiraEtapa.tiempoTunel} s',
+      ),
+      GiraEtapa.atardecer => (
+        'Contrario ${min(_mejorContrarioGira.floor(), 500)}/500 m',
+        'Combo ×${min(mejorCombo, 4)}/4',
+      ),
+    };
+    return (
+      restante: max(0, (tramo.distancia - metros).ceil()),
+      progreso: (metros / tramo.distancia).clamp(0.0, 1.0),
+      objetivo1: objetivo1,
+      objetivo2: objetivo2,
+      logrado1: tramo != GiraEtapa.tunel && logrado1,
+      logrado2: tramo != GiraEtapa.tunel && logrado2,
+    );
+  }
+
+  void _contarChoqueGira() {
+    if (etapa == null) return;
+    _choquesGira++;
+    _metrosContrarioGira = 0;
   }
 
   // ---------------------------------------------------------------- bucle
@@ -299,17 +381,21 @@ class NitronGame extends FlameGame with KeyboardEvents {
         comboT: comboT,
         nitro: nitro,
         nitroActivo: nitroActivo,
-        tiempo: modo == ModoJuego.contrarreloj ? tiempoRestante : -1,
+        tiempo: etapa == null && modo == ModoJuego.contrarreloj
+            ? tiempoRestante
+            : -1,
         iman: iman,
         x2: x2,
         escudo: escudo,
         escenario: paleta.nombre,
-        contrario: modo == ModoJuego.dobleSentido && jugadorX < -.33,
+        contrario: _contrarioActivo,
+        gira: _hudGira,
       );
     }
   }
 
   void _logica(double dt) {
+    final tramo = etapa;
     // Velocidad
     final fueraPista = jugadorX.abs() > 1.05;
     var objetivo = maxVel;
@@ -319,8 +405,16 @@ class NitronGame extends FlameGame with KeyboardEvents {
     vel = vel < objetivo ? min(objetivo, vel + acel * dt) : max(objetivo, vel - acel * 1.6 * dt);
     final antes = posicion;
     posicion += vel * dt;
+    if (tramo != null) {
+      final zMeta = tramo.distancia * 100.0;
+      if (posicion > zMeta) {
+        posicion = zMeta;
+        dt = (posicion - antes) / vel;
+      }
+      _tiempoGira += dt;
+    }
     final dm = (posicion - antes) / 100;
-    metros += dm;
+    metros = tramo == null ? metros + dm : posicion / 100;
     if (!nitroActivo) metrosSinNitro += dm;
 
     // Dirección
@@ -339,7 +433,7 @@ class NitronGame extends FlameGame with KeyboardEvents {
     pista.asegurar((posicion / Mundo.seg).floor());
 
     // Puntos continuos
-    final mult = (x2 > 0 ? 2 : 1) * (modo == ModoJuego.dobleSentido && jugadorX < -.33 ? 2 : 1);
+    final mult = (x2 > 0 ? 2 : 1) * (_contrarioActivo ? 2 : 1);
     puntos += dm * (.6 + Mundo.kmh(vel) / 250) * mult;
 
     // Combo
@@ -363,7 +457,7 @@ class NitronGame extends FlameGame with KeyboardEvents {
     if (aceiteT > 0) aceiteT -= dt;
 
     // Contrarreloj
-    if (modo == ModoJuego.contrarreloj) {
+    if (tramo == null && modo == ModoJuego.contrarreloj) {
       tiempoRestante -= dt;
       if (metros >= siguienteCheckpoint) {
         final extra = max(8, 22 - checkpoints * 1.5).round();
@@ -381,9 +475,19 @@ class NitronGame extends FlameGame with KeyboardEvents {
       }
     }
 
+    if (tramo == GiraEtapa.atardecer) {
+      _metrosContrarioGira = _enCarrilContrario ? _metrosContrarioGira + dm : 0;
+    }
     _moverTrafico(dt);
     _generarTrafico();
     _objetos(dt);
+    if (tramo == GiraEtapa.atardecer) {
+      _mejorContrarioGira = max(_mejorContrarioGira, _metrosContrarioGira);
+    }
+    if (tramo != null && metros >= tramo.distancia) {
+      _terminar();
+      return;
+    }
 
     Audio.tonoMotor(pctVel);
   }
@@ -392,6 +496,20 @@ class NitronGame extends FlameGame with KeyboardEvents {
   int get _trafficoObjetivo => (6 + metros / 350).clamp(6, 20).round();
 
   void _prellenarTrafico() {
+    if (etapa == GiraEtapa.ciudad) {
+      // Una fila corta de coches lentos permite encadenar los primeros rozones.
+      for (var i = 0; i < 4; i++) {
+        final sprite = rnd.nextInt(imgTrafico.length);
+        trafico.add(CocheTrafico(
+          z: zJugador + (105 + i * 24) * 100,
+          x: Mundo.carril,
+          vel: Mundo.desdeKmh(74),
+          sprite: sprite,
+          ancho: anchosTrafico[sprite],
+        )..siguienteCambio = 12);
+      }
+      return;
+    }
     for (var i = 0; i < 6; i++) {
       _crearCoche(posicion + Mundo.jugadorZ + (70 + i * 45 + rnd.nextDouble() * 20) * 100);
     }
@@ -495,6 +613,7 @@ class NitronGame extends FlameGame with KeyboardEvents {
 
   void _golpe(CocheTrafico c) {
     c.tocado = true;
+    _contarChoqueGira();
     final p = proyectarJugador();
     if (nitroActivo || escudo || invulnerable > 0) {
       if (!nitroActivo && invulnerable <= 0) {
@@ -513,13 +632,18 @@ class NitronGame extends FlameGame with KeyboardEvents {
       Audio.vibrar();
       return;
     }
-    if (modo == ModoJuego.contrarreloj) {
+    if (etapa != null || modo == ModoJuego.contrarreloj) {
       vel *= .3;
-      tiempoRestante = max(0, tiempoRestante - 3);
+      if (etapa == null) tiempoRestante = max(0, tiempoRestante - 3);
       invulnerable = 1.6;
       combo = 1;
       c.z = zJugador + 500;
-      _popup('-3s', Offset(p.dx, p.dy - 140), const Color(0xFFFF2A3A), tam: 30);
+      _popup(
+        etapa == null ? '-3s' : '¡GOLPE!',
+        Offset(p.dx, p.dy - 140),
+        const Color(0xFFFF2A3A),
+        tam: 30,
+      );
       _chispas(Offset(p.dx, p.dy - 60), 30, const Color(0xFFFF8A3D));
       sacudida = .6;
       Audio.efecto('choque.mp3');
@@ -551,7 +675,20 @@ class NitronGame extends FlameGame with KeyboardEvents {
   void _terminar() {
     estado = EstadoJuego.fin;
     escalaTiempo = 1;
-    Audio.efecto('gameover.mp3', volumen: .8);
+    final tramo = etapa;
+    if (tramo == null) {
+      Audio.efecto('gameover.mp3', volumen: .8);
+    } else {
+      final meta = metros >= tramo.distancia;
+      final (objetivo1, objetivo2) = _objetivosGira(tramo);
+      resultadoGira = ResultadoGira(
+        etapa: tramo,
+        meta: meta,
+        objetivo1: meta && objetivo1,
+        objetivo2: meta && objetivo2,
+        tiempoMs: _tiempoGiraMs,
+      );
+    }
     onFin(ResultadoPartida(
       modo: modo.name,
       puntos: puntos.round(),
@@ -561,7 +698,7 @@ class NitronGame extends FlameGame with KeyboardEvents {
       monedas: monedas,
       usosNitro: usosNitro,
       metrosSinNitro: metrosSinNitro.round(),
-      segundos: tiempo.round(),
+      segundos: (tramo == null ? tiempo : _tiempoGira).round(),
     ));
   }
 
@@ -629,6 +766,7 @@ class NitronGame extends FlameGame with KeyboardEvents {
             _popup('+NITRO', Offset(p.dx, p.dy - 150), const Color(0xFF2BE8FF), tam: 26);
             Audio.efecto('selected.mp3');
           case TipoObjeto.cono:
+            _contarChoqueGira();
             if (!nitroActivo && invulnerable <= 0) {
               vel *= .75;
               combo = 1;
@@ -703,7 +841,7 @@ class NitronGame extends FlameGame with KeyboardEvents {
     // Escenario según la distancia (con transición suave)
     final idx = escenarioEn(metros);
     final enZona = metros % 2500;
-    if (enZona < 150 && metros > 2500) {
+    if (etapa == null && enZona < 150 && metros > 2500) {
       paleta = Paleta.lerp(paletas[(idx - 1 + paletas.length) % paletas.length], paletas[idx], enZona / 150);
     } else {
       paleta = paletas[idx];

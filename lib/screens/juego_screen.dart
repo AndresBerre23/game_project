@@ -1,6 +1,7 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
+import '../data/gira_neon.dart';
 import '../data/misiones.dart';
 import '../data/progreso.dart';
 import '../game/entidades.dart';
@@ -12,8 +13,15 @@ import '../widgets/neon.dart';
 import 'garaje_screen.dart';
 
 class JuegoScreen extends StatefulWidget {
-  const JuegoScreen({super.key, required this.modo});
+  const JuegoScreen({super.key, required this.modo}) : etapa = null;
+  const JuegoScreen.gira({super.key, required GiraEtapa etapa})
+      : etapa = etapa,
+        modo = etapa == GiraEtapa.atardecer
+            ? ModoJuego.dobleSentido
+            : ModoJuego.infinito;
+
   final ModoJuego modo;
+  final GiraEtapa? etapa;
 
   @override
   State<JuegoScreen> createState() => _JuegoScreenState();
@@ -25,6 +33,7 @@ class _JuegoScreenState extends State<JuegoScreen> with WidgetsBindingObserver {
   bool tutorial = !Progreso.i.tutorialVisto;
   ResultadoPartida? fin;
   bool nuevoRecord = false;
+  bool nuevaEstela = false;
   final Map<int, double> _dedos = {};
 
   @override
@@ -40,6 +49,7 @@ class _JuegoScreenState extends State<JuegoScreen> with WidgetsBindingObserver {
       coche: p.coche,
       estilo: p.estiloDe(p.coche.id),
       modo: widget.modo,
+      etapa: widget.etapa,
       control: p.control,
       sensibilidad: p.sensibilidad,
       onFin: _alTerminar,
@@ -49,7 +59,13 @@ class _JuegoScreenState extends State<JuegoScreen> with WidgetsBindingObserver {
   }
 
   void _alTerminar(ResultadoPartida r) {
-    nuevoRecord = Progreso.i.registrarPartida(r);
+    final gira = game.resultadoGira;
+    if (gira == null) {
+      nuevoRecord = Progreso.i.registrarPartida(r);
+    } else {
+      nuevaEstela = Progreso.i.registrarGira(gira, monedasGanadas: r.monedas);
+      Audio.efecto('selected.mp3');
+    }
     Audio.detenerMotor();
     if (mounted) setState(() => fin = r);
   }
@@ -89,6 +105,7 @@ class _JuegoScreenState extends State<JuegoScreen> with WidgetsBindingObserver {
     setState(() {
       fin = null;
       pausado = false;
+      nuevaEstela = false;
       _nuevaPartida();
     });
   }
@@ -96,6 +113,13 @@ class _JuegoScreenState extends State<JuegoScreen> with WidgetsBindingObserver {
   Future<void> _salir() async {
     Audio.detenerMotor();
     Navigator.of(context).pop();
+  }
+
+  void _siguienteEtapa(GiraEtapa etapa) {
+    Audio.efecto('next.mp3');
+    Navigator.of(context).pushReplacement(
+      rutaFundido(JuegoScreen.gira(etapa: etapa)),
+    );
   }
 
   // Control táctil: mitad izquierda / derecha de la pantalla.
@@ -111,8 +135,9 @@ class _JuegoScreenState extends State<JuegoScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final gira = game.resultadoGira;
     return PopScope(
-      canPop: false,
+      canPop: fin != null && gira != null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && fin == null && !tutorial) pausado ? _reanudar() : _pausar();
       },
@@ -158,7 +183,19 @@ class _JuegoScreenState extends State<JuegoScreen> with WidgetsBindingObserver {
                 setState(() => tutorial = false);
               }),
             ),
-          if (fin != null) Positioned.fill(child: _Fin(r: fin!, nuevoRecord: nuevoRecord, onReintentar: _reintentar, onSalir: _salir)),
+          if (fin != null)
+            Positioned.fill(
+              child: gira == null
+                  ? _Fin(r: fin!, nuevoRecord: nuevoRecord, onReintentar: _reintentar, onSalir: _salir)
+                  : _FinGira(
+                      resultado: gira,
+                      monedas: fin!.monedas,
+                      nuevaEstela: nuevaEstela,
+                      onReintentar: _reintentar,
+                      onSiguiente: _siguienteEtapa,
+                      onSalir: _salir,
+                    ),
+            ),
         ]),
       ),
     );
@@ -177,6 +214,8 @@ class _Hud extends StatelessWidget {
       child: ValueListenableBuilder<HudDatos>(
         valueListenable: game.hud,
         builder: (context, d, _) {
+          final etapa = game.etapa;
+          final gira = d.gira;
           return Stack(children: [
             // Información (no recibe toques para no estorbar al control táctil)
             IgnorePointer(
@@ -187,8 +226,18 @@ class _Hud extends StatelessWidget {
                     const SizedBox(width: 54),
                     Expanded(
                       child: Column(children: [
-                        NeonText('${d.puntos}', tamano: 30),
-                        Text('${(d.metros / 1000).toStringAsFixed(2)} km · récord ${Progreso.i.record(game.modo)}', style: const TextStyle(fontSize: 11.5, color: Neon.textoSuave, fontWeight: FontWeight.w600)),
+                        NeonText(
+                          etapa == null ? '${d.puntos}' : '${gira?.restante ?? etapa.distancia} m',
+                          tamano: 30,
+                          brillo: etapa == null ? Neon.cian : const Color(estelaGiraNeon),
+                        ),
+                        Text(
+                          etapa == null
+                              ? '${(d.metros / 1000).toStringAsFixed(2)} km · récord ${Progreso.i.record(game.modo)}'
+                              : 'Hasta la meta · ${etapa.titulo}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 11.5, color: Neon.textoSuave, fontWeight: FontWeight.w600),
+                        ),
                       ]),
                     ),
                     SizedBox(
@@ -200,6 +249,30 @@ class _Hud extends StatelessWidget {
                     ),
                   ]),
                   const SizedBox(height: 6),
+                  if (gira != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 56),
+                      child: LinearProgressIndicator(
+                        value: gira.progreso,
+                        color: const Color(estelaGiraNeon),
+                        backgroundColor: Colors.white12,
+                        borderRadius: BorderRadius.circular(4),
+                        minHeight: 4,
+                        semanticsLabel: 'Progreso hacia la meta',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        _objetivoGira(gira.objetivo1, gira.logrado1),
+                        _objetivoGira(gira.objetivo2, gira.logrado2),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                   Row(children: [
                     Image.asset('assets/images/moneda.webp', width: 20),
                     const SizedBox(width: 4),
@@ -280,6 +353,28 @@ class _Hud extends StatelessWidget {
             ),
           ]);
         },
+      ),
+    );
+  }
+
+  Widget _objetivoGira(String texto, bool logrado) {
+    final color = logrado ? const Color(estelaGiraNeon) : Neon.textoSuave;
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xDD160E33),
+        border: Border.all(color: logrado ? color : Neon.borde),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(logrado ? Icons.star_rounded : Icons.star_border_rounded, color: color, size: 14),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(texto, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
+          ),
+        ],
       ),
     );
   }
@@ -392,6 +487,141 @@ class _Tutorial extends StatelessWidget {
 }
 
 // ------------------------------------------------------------------ Fin de partida
+class _FinGira extends StatelessWidget {
+  const _FinGira({
+    required this.resultado,
+    required this.monedas,
+    required this.nuevaEstela,
+    required this.onReintentar,
+    required this.onSiguiente,
+    required this.onSalir,
+  });
+
+  final ResultadoGira resultado;
+  final int monedas;
+  final bool nuevaEstela;
+  final VoidCallback onReintentar, onSalir;
+  final ValueChanged<GiraEtapa> onSiguiente;
+
+  @override
+  Widget build(BuildContext context) {
+    const aurora = Color(estelaGiraNeon);
+    final etapa = resultado.etapa;
+    final siguiente = resultado.meta && etapa.index + 1 < GiraEtapa.values.length
+        ? GiraEtapa.values[etapa.index + 1]
+        : null;
+    final estrellas = [resultado.meta, resultado.objetivo1, resultado.objetivo2];
+    final obtenidas = estrellas.where((lograda) => lograda).length;
+    final guardadas = Progreso.i.estrellasEtapa(etapa);
+    final tiempo = (resultado.tiempoMs / 1000).toStringAsFixed(1).replaceAll('.', ',');
+    return Container(
+      alignment: Alignment.center,
+      color: const Color(0xDC09051A),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 405),
+            child: PanelNeon(
+              color: aurora,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(etapa.titulo, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 4),
+                  NeonText(
+                    resultado.meta ? '¡Meta cruzada!' : 'Fin de etapa',
+                    tamano: 29,
+                    brillo: aurora,
+                    alinear: TextAlign.center,
+                  ),
+                  const SizedBox(height: 10),
+                  Semantics(
+                    label: '$obtenidas de 3 estrellas en este intento',
+                    excludeSemantics: true,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (final lograda in estrellas)
+                          Icon(
+                            lograda ? Icons.star_rounded : Icons.star_border_rounded,
+                            size: 42,
+                            color: lograda ? Neon.amarillo : Neon.textoSuave,
+                          ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '$tiempo s · $guardadas/3 estrellas en esta pista',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 15),
+                  _resultadoObjetivo(etapa.objetivo1, resultado.objetivo1),
+                  _resultadoObjetivo(etapa.objetivo2, resultado.objetivo2),
+                  if (resultado.meta && monedas > 0) ...[
+                    const SizedBox(height: 8),
+                    Text('+$monedas monedas', style: const TextStyle(color: Neon.amarillo, fontWeight: FontWeight.w800)),
+                  ],
+                  if (nuevaEstela) ...[
+                    const SizedBox(height: 12),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.auto_awesome_rounded, color: aurora),
+                      title: const Text('Estela Aurora desbloqueada'),
+                      subtitle: const Text('Equipar en el garaje'),
+                      trailing: const Icon(Icons.chevron_right_rounded, color: aurora),
+                      onTap: () => Navigator.of(context).push(
+                        rutaFundido(const GarajeScreen(abrirEstilo: true)),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  BotonNeon(
+                    texto: siguiente == null ? 'Repetir etapa' : 'Siguiente pista',
+                    icono: siguiente == null ? Icons.replay_rounded : Icons.flag_rounded,
+                    colores: const [Neon.morado, Color(0xFFBE245F)],
+                    onTap: siguiente == null ? onReintentar : () => onSiguiente(siguiente),
+                  ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 4,
+                    children: [
+                      if (siguiente != null)
+                        TextButton(onPressed: onReintentar, child: const Text('Repetir etapa')),
+                      TextButton(onPressed: onSalir, child: const Text('Volver a Gira Neón')),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _resultadoObjetivo(String texto, bool logrado) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            logrado ? Icons.check_circle_rounded : Icons.circle_outlined,
+            size: 18,
+            color: logrado ? const Color(estelaGiraNeon) : Neon.textoSuave,
+            semanticLabel: logrado ? 'Objetivo logrado' : 'Objetivo pendiente',
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(texto)),
+        ],
+      ),
+    );
+  }
+}
+
 class _Fin extends StatelessWidget {
   const _Fin({required this.r, required this.nuevoRecord, required this.onReintentar, required this.onSalir});
   final ResultadoPartida r;

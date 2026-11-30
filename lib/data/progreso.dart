@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'catalogo.dart';
+import 'gira_neon.dart';
 import 'misiones.dart';
 
 enum ModoJuego { infinito, contrarreloj, dobleSentido }
@@ -44,6 +45,8 @@ class Progreso extends ChangeNotifier {
 
   SharedPreferences? _prefs;
   final _rnd = Random();
+  static const _estrellaMeta = 0;
+  final _estrellasPorEtapa = <GiraEtapa, Set<int>>{};
 
   int monedas = 0;
   int xp = 0;
@@ -79,6 +82,7 @@ class Progreso extends ChangeNotifier {
 
   Future<void> cargar() async {
     _prefs = await SharedPreferences.getInstance();
+    _estrellasPorEtapa.clear();
     final s = _prefs!.getString('progreso');
     if (s != null) {
       try {
@@ -113,6 +117,19 @@ class Progreso extends ChangeNotifier {
     sensibilidad = (j['sensibilidad'] ?? sensibilidad).toDouble();
     control = TipoControl.values.byName(j['control'] ?? 'inclinacion');
     vibracion = j['vibracion'] ?? true;
+    final gira = j['giraNeon'];
+    if (gira is Map) {
+      for (final etapa in GiraEtapa.values) {
+        final guardadas = gira[etapa.name];
+        if (guardadas is List && guardadas.contains(_estrellaMeta)) {
+          _estrellasPorEtapa[etapa] = {
+            _estrellaMeta,
+            if (guardadas.contains(1)) 1,
+            if (guardadas.contains(2)) 2,
+          };
+        }
+      }
+    }
   }
 
   Map<String, dynamic> _toJson() => {
@@ -136,11 +153,56 @@ class Progreso extends ChangeNotifier {
         'sensibilidad': sensibilidad,
         'control': control.name,
         'vibracion': vibracion,
+        'giraNeon': {
+          for (final entrada in _estrellasPorEtapa.entries)
+            entrada.key.name: entrada.value.toList(),
+        },
       };
 
   Future<void> guardar() async {
     notifyListeners();
     await _prefs?.setString('progreso', jsonEncode(_toJson()));
+  }
+
+  // ------------------------------------------------------------ Gira Neón
+  int estrellasEtapa(GiraEtapa etapa) => _estrellasPorEtapa[etapa]?.length ?? 0;
+
+  int get estrellasGira => _estrellasPorEtapa.values.fold(
+        0,
+        (total, estrellas) => total + estrellas.length,
+      );
+
+  bool objetivoGiraLogrado(GiraEtapa etapa, int objetivo) =>
+      (objetivo == 1 || objetivo == 2) &&
+      (_estrellasPorEtapa[etapa]?.contains(objetivo) ?? false);
+
+  bool _metaGiraLograda(GiraEtapa etapa) =>
+      _estrellasPorEtapa[etapa]?.contains(_estrellaMeta) ?? false;
+
+  bool etapaDesbloqueada(GiraEtapa etapa) =>
+      etapa == GiraEtapa.ciudad ||
+      _metaGiraLograda(GiraEtapa.values[etapa.index - 1]);
+
+  bool get giraCompletada => GiraEtapa.values.every(_metaGiraLograda);
+
+  /// Guarda las estrellas y monedas de una llegada. Devuelve si se ganó la estela.
+  bool registrarGira(ResultadoGira resultado, {int monedasGanadas = 0}) {
+    if (!resultado.meta || !etapaDesbloqueada(resultado.etapa)) return false;
+    final completadaAntes = giraCompletada;
+    final estrellas = _estrellasPorEtapa.putIfAbsent(resultado.etapa, () => {});
+    final cantidadAntes = estrellas.length;
+    estrellas.addAll({
+      _estrellaMeta,
+      if (resultado.objetivo1) 1,
+      if (resultado.objetivo2) 2,
+    });
+    final desbloqueoEstela = !completadaAntes && giraCompletada;
+    final premio = max(0, monedasGanadas);
+    if (estrellas.length > cantidadAntes || premio > 0) {
+      monedas += premio;
+      guardar();
+    }
+    return desbloqueoEstela;
   }
 
   // ------------------------------------------------------------ Garaje

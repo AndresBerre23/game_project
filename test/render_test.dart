@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flame/game.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_project/data/catalogo.dart';
+import 'package:game_project/data/gira_neon.dart';
 import 'package:game_project/data/progreso.dart';
 import 'package:game_project/game/entidades.dart';
 import 'package:game_project/game/nitron_game.dart';
@@ -94,4 +95,38 @@ void main() {
       expect(coche, greaterThan(reflejo));
     },
   );
+
+  test('Aurora aparece al ganar velocidad con dos trazos degradados', () {
+    juego.estilo.estela = estelaGiraNeon;
+
+    List<Paint> estela() =>
+        dibujarPista(0)
+            .where((call) => call.memberName == #drawLine)
+            .map((call) => call.positionalArguments[2] as Paint)
+            .where((paint) => paint.shader != null)
+            .toList();
+
+    juego.vel = Mundo.desdeKmh(140);
+    expect(estela(), isEmpty);
+
+    juego.vel = Mundo.desdeKmh(154);
+    final trazos = estela();
+    expect(trazos, hasLength(2));
+    expect(trazos.every((paint) => paint.maskFilter == null), isTrue);
+  });
+
+  test('una matrícula ancha se ajusta con una sola escala', () {
+    juego.estilo.matricula = 'WIDEPLATE';
+    juego.infoJugador = const SpriteInfo(
+      placa: Rect.fromLTWH(.44, .6, .12, .15),
+    );
+
+    final llamadas = dibujarPista(0);
+    final escalado = llamadas.singleWhere((call) => call.memberName == #scale);
+    expect(escalado.positionalArguments.first, inExclusiveRange(0, 1));
+    expect(
+      llamadas.where((call) => call.memberName == #drawParagraph),
+      hasLength(1),
+    );
+  });
 }
